@@ -46,6 +46,13 @@ CakePHP 5 code of 2.0.0, tagged by mistake.
 
 The entries below are the history of the 2.x line (CakePHP 5). Everything in them is also in 1.2.0, except the rate limiting example.
 
+## 2.2.1 (2026-12-02)
+
+- Works with `cakedc/cakephp-oauth-server` 2.0, which is its 1.0.1 for CakePHP 5 under a new number: the 1.x line of that plugin is now for CakePHP 4, as it is here. An application in `oauth` mode changes its constraint to `^2.0` to keep getting updates; 1.0.1 goes on working.
+- Fix: `connectUrl()` of a user mode client failed with a `MissingRouteException` when the page that called it had a routing prefix, such as `Admin`.
+- Docs: paths below `ROOT` in `docs/mcp-client.md` lacked the directory separator.
+- Docs: the install command and the links of the oauth plugin, its `OAuthServer.tablePrefix` for applications that already have an `oauth_clients` table, and which version of this plugin is for which CakePHP.
+
 ## 2.2.0 (2026-11-23)
 
 Behaviour changes a 2.1 application can notice, without changing its config or code:

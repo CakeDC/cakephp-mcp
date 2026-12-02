@@ -29,6 +29,11 @@ except for [one example](#not-available-in-1x).
 | 1.x | 4.5 and 4.6 | 8.2 and 8.3 | `1.next-cake4` |
 | 2.x | 5 | 8.2 and newer | `2.next-cake5` |
 
+| Plugin | CakePHP | PHP | Branch |
+| --- | --- | --- | --- |
+| 1.x | 4.5 and 4.6 | 8.2 and 8.3 | `1.next-cake4` |
+| 2.x | 5 | 8.2 and newer | `2.next-cake5` |
+
 ## Install
 
 ```bash

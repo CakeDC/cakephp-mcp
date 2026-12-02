@@ -155,7 +155,7 @@ on its `Clients` line, without their secret.
     'clients' => [
         'files' => [
             'command' => 'npx',
-            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . 'webroot' . DS . 'files'],
+            'args' => ['-y', '@modelcontextprotocol/server-filesystem', WWW_ROOT . 'files'],
             'env' => ['NODE_ENV' => 'production'],
         ],
     ],
@@ -169,7 +169,7 @@ directory.
 
 Give the program in `command` and each argument in `args`: arguments are
 quoted, so a value with spaces stays one argument. A `command` that is the path
-of a program with a space in it (`ROOT . 'bin/my server'`, a project under
+of a program with a space in it (`ROOT . DS . 'bin/my server'`, a project under
 `/Users/me/My Projects`) works on Linux and macOS. On Windows such a path does
 not start yet; put the program in a directory without spaces.
 
@@ -614,7 +614,7 @@ its current address, scopes and how to get a token.
         // A filesystem server on this machine.
         'files' => [
             'command' => 'npx',
-            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . 'storage'],
+            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . DS . 'storage'],
         ],
     ],
 ],

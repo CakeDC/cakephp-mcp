@@ -76,7 +76,9 @@ bin/cake migrations migrate -p CakeDC/OAuthServer
 If all your migrations live in `config/Migrations/`, copy the plugin's files
 there instead, as the
 [oauth plugin installation notes](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake4/docs/installation.md#migrations)
-describe. Do not run both.
+describe. Do not run both. An application that already has a table called
+`oauth_clients`, `oauth_tokens`, `oauth_consents` or `oauth_authorization_codes`
+sets `OAuthServer.tablePrefix` before migrating.
 
 ### 2. Declare the MCP endpoint as a resource
 

@@ -83,7 +83,14 @@ final class UserConnection
      */
     public function connectUrl(?string $redirect = null): string
     {
-        $url = ['plugin' => 'CakeDC/Mcp', 'controller' => 'McpClient', 'action' => 'connect', $this->config->name];
+        $url = [
+            'plugin' => 'CakeDC/Mcp',
+            'controller' => 'McpClient',
+            'action' => 'connect',
+            // The current request may have one (an admin page with the connections), and Cake would add it.
+            'prefix' => false,
+            $this->config->name,
+        ];
         if ($redirect !== null) {
             $url['?'] = ['redirect' => $redirect];
         }
