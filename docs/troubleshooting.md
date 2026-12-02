@@ -1,10 +1,18 @@
 # Troubleshooting
 
+## OAuth sign-in problems
+
+Clients that loop on sign-in, `401 invalid_token`, `403 insufficient_scope`, a
+well-known path blocked by the web server and a `500` after enabling OAuth are
+covered in [OAuth](oauth.md#troubleshooting). `bin/cake mcp check` finds most of
+them without a network call.
+
 ## The tool list is empty
 
-Run `bin/cake mcp check` first: its `Tools` line lists the tools the server
-offers, and its `Authorizer` line says when `RbacToolAuthorizer` has no rule
-that lets anyone call them. Other causes:
+Run `bin/cake mcp check` first: its `Discovery` line fails when
+`symfony/finder` is missing (the SDK then skips discovery), its `Tools` line
+lists the tools the server offers, and its `Authorizer` line says when
+`RbacToolAuthorizer` has no rule that lets anyone call them. Other causes:
 
 - A class in a scan directory fails to load (a syntax error, a missing
   parent class or interface). The SDK silently skips discovery and returns
@@ -38,12 +46,21 @@ file, fewer items), or raise the limit:
 Configure::write('Mcp.http.maxBodyBytes', 8 * 1024 * 1024);
 ```
 
+## 400 "header is not valid UTF-8"
+
+A request whose `Mcp-Method`, `Mcp-Name`, `Mcp-Param-*`, `Mcp-Session-Id` or
+`MCP-Protocol-Version` header is not valid UTF-8 is refused with `400` and a
+JSON-RPC `-32600` error that names the header. These headers mirror the JSON
+body, which is UTF-8, so the client is sending them wrong: a header value that
+is not ASCII must be sent the way the MCP specification says (the
+`=?base64?...?=` form), not as raw bytes in another encoding.
+
 ## 403 or a redirect to the login page (cakedc/users)
 
 On a `cakedc/users` host, `RequestAuthorizationMiddleware` authorizes the
 route before the plugin runs, so an anonymous or unlisted request gets a 403 or
 a redirect to the login page instead of the plugin's 401. Add the `bypassAuth`
-permission rule for `CakeDC/Mcp` `Mcp::handle`
+permission rule for `CakeDC/Mcp` `Mcp::handle` and `ProtectedResource::metadata`
 that `McpConfig::rbacPermissions()` returns; see
 [Authentication](authentication.md#cakedcauth-and-cakedcusers). If tokens are
 sent but ignored, the default `Token` authenticator reads `api_key` from the
@@ -74,8 +91,16 @@ authorization service on the MCP route.
 ## Server-sent events stall behind nginx
 
 The plugin sends `X-Accel-Buffering: no` on event streams so nginx does not
-buffer them. If a stream still stalls, a proxy or CDN in front is ignoring the
-header. Disable response buffering for the MCP path there.
+buffer them. If a stream still stalls, or progress arrives all at once at the
+end of a call, something between the tool and the client is buffering:
+
+- PHP: `output_buffering` and `zlib.output_compression` hold the output until
+  the request ends. Turn them off for the MCP route (for example in a
+  `.user.ini` or the FPM pool).
+- Apache: `mod_deflate` compresses, and so buffers, `text/event-stream`;
+  exclude that type.
+- A proxy or CDN in front that ignores the header: disable response buffering
+  for the MCP path there.
 
 ## The session is lost between requests
 
@@ -98,3 +123,16 @@ because the configuration is invalid. The response is always the JSON body
 `{"jsonrpc":"2.0","id":null,"error":{"code":-32603,"message":"Internal error"}}`,
 never an HTML page, even in debug mode. The full error is in your log under the
 `mcp` scope.
+
+## A missing scope answers 401 instead of 403
+
+PHP sets the status to `401` whenever a `WWW-Authenticate` header is sent,
+unless the status is set again afterwards, and Cake's `ResponseEmitter` sends
+the status line before the headers. So a `403 insufficient_scope` with its
+Bearer challenge would reach clients as `401`, and clients would ask people to
+sign in again instead of asking for more scopes. The MCP endpoint therefore
+sets the status once more right before PHP sends the headers
+(`header_register_callback()`). PHP allows one such callback per request, so
+the endpoint replaces one your application registered earlier in the same
+request.
+

@@ -1,6 +1,6 @@
 {
     "name": "cakedc/cakephp-mcp",
-    "description": "Model Context Protocol (MCP) server for CakePHP: expose tools, resources and prompts to Claude and other MCP clients over HTTP or stdio",
+    "description": "Model Context Protocol (MCP) server for CakePHP 4: expose tools, resources and prompts to Claude and other MCP clients over HTTP or stdio",
     "type": "cakephp-plugin",
     "license": "MIT",
     "keywords": ["cakephp", "mcp", "model context protocol", "ai", "claude", "llm"],
@@ -12,23 +12,46 @@
     ],
     "require": {
         "php": "~8.2.0 || ~8.3.0",
-        "cakephp/cakephp": "^4.5",
-        "laminas/laminas-diactoros": "^2.2",
+        "cakephp/cakephp": "~4.5.12 || ^4.6.5",
+        "laminas/laminas-diactoros": "^2.25.2",
         "mcp/sdk": "^0.9",
         "psr/log": "^2.0 || ^3.0",
         "symfony/finder": "^6.4 || ^7.0 || ^8.0"
     },
     "require-dev": {
-        "cakedc/auth": "^9.1",
-        "cakephp/authentication": "^2.10",
+        "cakedc/auth": "^7.2 || ^9.1",
+        "cakedc/cakephp-oauth-server": "^1.1",
+        "cakedc/oauth-server": "^1.1",
+        "cakephp/authentication": "^2.11.1",
+        "cakephp/bake": "^2.9",
         "cakephp/cakephp-codesniffer": "^5.1",
+        "cakephp/migrations": "^3.9",
+        "firebase/php-jwt": "^6.10 || ^7.0",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^9.6"
+        "phpunit/phpunit": "^9.6",
+        "psr/cache": "^2.0 || ^3.0"
     },
     "suggest": {
+        "cakephp/bake": "Generates MCP tools, resources, prompts and apps with their tests (bin/cake bake mcp_tool, mcp_resource, mcp_prompt, mcp_app)",
+        "cakephp/migrations": "Creates the tables of the MCP client's user mode (bin/cake migrations migrate -p CakeDC/Mcp)",
         "cakephp/authentication": "Identifies the caller of the MCP endpoint (for example with a Bearer token authenticator)",
-        "cakedc/auth": "Enables RbacToolAuthorizer, per-tool permissions in the config/permissions.php format"
+        "cakedc/auth": "Enables RbacToolAuthorizer, per-tool permissions in the config/permissions.php format",
+        "cakedc/cakephp-oauth-server": "OAuth 2.1 sign-in for remote MCP clients with the application's own login (Mcp.auth.mode oauth)",
+        "firebase/php-jwt": "Validates access tokens of an external authorization server (Mcp.auth.mode external)",
+        "psr/cache": "Required with firebase/php-jwt for Mcp.auth.mode external"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../oauth-server",
+            "options": {"symlink": true, "versions": {"cakedc/oauth-server": "1.1.0"}}
+        },
+        {
+            "type": "path",
+            "url": "../cakephp-oauth-server",
+            "options": {"symlink": true, "versions": {"cakedc/cakephp-oauth-server": "1.1.0"}}
+        }
+    ],
     "autoload": {
         "psr-4": {
             "CakeDC\\Mcp\\": "src/"
@@ -44,7 +67,7 @@
         "test": "phpunit",
         "cs-check": "phpcs --colors -p",
         "cs-fix": "phpcbf --colors -p",
-        "stan": "phpstan analyse --no-progress"
+        "stan": "phpstan analyse --no-progress --memory-limit=1G"
     },
     "config": {
         "sort-packages": true,

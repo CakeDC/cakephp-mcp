@@ -19,6 +19,15 @@ class FailingTools
     }
 
     /**
+     * Returns the URL of an article from the name of its route (`TestApp.namedRoute`).
+     */
+    #[McpTool(name: 'article_permalink')]
+    public function articlePermalink(int $id): string
+    {
+        return Router::url(['_name' => 'articles:read', 'id' => $id]);
+    }
+
+    /**
      * Fails with an exception only the server log shows.
      */
     #[McpTool(name: 'broken')]

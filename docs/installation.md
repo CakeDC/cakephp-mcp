@@ -3,17 +3,19 @@
 ## Composer
 
 ```bash
-composer require cakedc/cakephp-mcp:^1.1
+composer require cakedc/cakephp-mcp:^1.2
 ```
 
-It installs `mcp/sdk` ^0.9, the official PHP SDK. Require `^1.1`: version 1.0.0
-on Packagist is the CakePHP 5 code of 2.0.0, tagged by mistake.
+It installs `mcp/sdk` ^0.9, the official PHP SDK. Require `^1.2`: version 1.0.0
+on Packagist is the CakePHP 5 code of 2.0.0, tagged by mistake, and 1.1 has no
+OAuth.
 
-The plugin needs PHP 8.2 or 8.3 and CakePHP 4.5+ (CakePHP 4 needs
-`laminas/laminas-diactoros` 2.x, which stops at PHP 8.3). It builds on the official `mcp/sdk`.
+The plugin needs PHP 8.2 or 8.3 (CakePHP 4 needs `laminas/laminas-diactoros`
+2.x, which stops at PHP 8.3) and CakePHP 4.5.12 or newer, or 4.6.5 or newer:
+older ones have known security advisories. It builds on the official `mcp/sdk`.
 The `php-http/discovery` Composer plugin is not needed: the plugin passes the
-PSR-17 factories of `laminas/laminas-diactoros` (which CakePHP 4 already
-requires) to the SDK, so nothing has to be discovered.
+PSR-17 factories of `laminas/laminas-diactoros`, which CakePHP 4 already
+requires, to the SDK, so nothing has to be discovered.
 
 ## Load the plugin
 
@@ -44,13 +46,25 @@ $middlewareQueue->add($csrf);
 
 If you change `Mcp.route`, change the path here too.
 
-Or use the helper, which follows `Mcp.route`:
+## OAuth
+
+Remote clients that sign people in (claude.ai connectors, Claude Code, the MCP
+Inspector) need `Mcp.auth` set to `oauth` or `external`. Prefer this form of the
+skip callback, which follows `Mcp.route`:
 
 ```php
 use CakeDC\Mcp\McpConfig;
 
 $csrf->skipCheckCallback(fn (ServerRequest $request): bool => McpConfig::isEndpoint($request));
 ```
+
+`McpConfig::isEndpoint()` is also true for the protected resource metadata
+path. That path is only routed for GET and OPTIONS, which the CSRF middleware
+never checks (it does not consult the callback for them), so the callback is
+not what lets the metadata through; it is the MCP route's POST that needs it.
+
+The setup, the optional packages and `bin/cake mcp check` are described in
+[OAuth](oauth.md).
 
 ## The route
 
@@ -79,6 +93,14 @@ directories with `Mcp.discovery.scanDirs` (paths relative to `ROOT`). See
 
 If the directory does not exist yet, the endpoint still works and returns an
 empty tool list.
+
+### Why symfony/finder is required
+
+The plugin's own code does not use `symfony/finder`, but the SDK's attribute
+discovery does, and the SDK only suggests it. Without it the SDK logs a warning,
+skips discovery, and the server offers no tools at all. That is why the plugin
+requires it. `bin/cake mcp check` fails on its `Discovery` line when
+`Mcp.discovery.scanDirs` is set and `symfony/finder` cannot be loaded.
 
 ## After deploying new tools
 
