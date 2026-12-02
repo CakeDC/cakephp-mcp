@@ -323,7 +323,8 @@ segment, `{name}` with letters, digits and `_`, each name once, and not a name
 Cake routing uses (`server`, `plugin`, `controller`, `action`, `prefix`,
 `pass`, or one starting with `_`); its values are
 slugs (letters, digits, `-` and `_`), and any other path is not routed to the
-server. A pattern that breaks these rules stops that server, and
+server. The old `:name`, which CakePHP 4 still reads as a parameter, is refused:
+write `{name}`. A pattern that breaks these rules stops that server, and
 `bin/cake mcp check` fails on it; its `Endpoint` line shows the pattern.
 
 The value reaches tools as a request param (`$request->getParam('tenant')`)

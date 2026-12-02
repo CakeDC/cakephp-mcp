@@ -9,6 +9,7 @@ The CakePHP 4 release of 2.2.1, with everything 2.2 has on CakePHP 5. Require `^
 - Not in this line: the rate limiting example, because CakePHP 4 has no `RateLimitMiddleware`.
 - Fix: `McpTestTrait` failed with `DuplicateNamedRouteException` on the second call of a test when the application, or one of its plugins, names a route in `routes()`. Each call now starts without the routes of the one before, and your URL filters stay.
 - Two first sign-ins of one user at the same time (MCP client, user mode) both succeed on SQLite, MySQL and PostgreSQL: CakePHP 4 raises a `PDOException` for the duplicate key, and the store retries on it.
+- The MCP client and `external` mode trust the authorities of `curl.cainfo` in php.ini when it is set, as they do on CakePHP 5; the HTTP adapters of CakePHP 4 always take Composer's bundle.
 
 New minimum versions, the oldest without a known security advisory:
 
@@ -20,7 +21,8 @@ What a 1.1 application can notice, without changing its config or code:
 
 - `Mcp.auth` is checked key by key: an unknown key or a wrong type, which 1.1 ignored, makes the endpoint answer `500 Internal error` and `mcp check` fail with its name. An `Mcp.auth.mode` that does not exist does the same, instead of stopping the whole application at bootstrap.
 - The plugin also connects `/.well-known/oauth-protected-resource` plus `Mcp.route`, which answers 404 in `host` mode. `McpConfig::isEndpoint()` is true for that path too, and `McpConfig::rbacPermissions()` returns a rule that covers both controllers (`Mcp` and `ProtectedResource`). A rule you wrote by hand for `Mcp::handle` is enough in `host` mode.
-- `McpConfig::assertHostAuthMode()` is gone: there is nothing to refuse.
+- `McpConfig::assertHostAuthMode()` and the constant `McpConfig::AUTH_MODE_HOST` are gone: there is nothing to refuse.
+- `Mcp.route` with a parameter (`/mcp/{tenant}`, or the old `/mcp/:tenant`), which 1.1 served, answers 500 and `mcp check` fails on it: only a named server (`Mcp.servers`) may have parameters, because there each value has its own tokens and sessions. A named server writes them as `{name}`; a colon is refused.
 - The tool registry is loaded when the server is built, before the caller is authenticated. A loader added in `Mcp.server.configure` that registers tools depending on who calls now sees no identity; decide per caller in an authorizer instead. (1.1 already did this with the audit log on.)
 - `initialize` and `server/discover` announce exactly what the server has: a server with only tools no longer announces `prompts` or `resources`. With an event bus set in `Mcp.server.configure`, `tools.listChanged` is no longer announced.
 - `McpTestTrait::mcpCallTool()` sends a progress token (`_meta.progressToken`) and a `logging/setLevel` of `debug` before the call, so a tool's notifications can be checked (see `docs/testing.md`).

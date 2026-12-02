@@ -1110,7 +1110,7 @@ class McpCheckCommand extends Command
 
         $url = rtrim((string)Configure::read('App.fullBaseUrl'), '/') . $route;
         $params = McpConfig::routeParams($route);
-        if ($params !== [] && $this->server === McpConfig::DEFAULT_SERVER) {
+        if ($this->server === McpConfig::DEFAULT_SERVER && McpConfig::hasRouteParams($route)) {
             return ['fail', sprintf(
                 'Mcp.route %s has parameters, which only a named server may have (Mcp.servers): the default '
                 . 'server answers every request with an error, see %s',

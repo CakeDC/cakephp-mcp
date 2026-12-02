@@ -254,6 +254,17 @@ final class McpConfig
     }
 
     /**
+     * Whether the router finds parameters in $route: `{tenant}`, or `:tenant`, which CakePHP 4 still reads as one.
+     *
+     * @param mixed $route A route.
+     * @return bool
+     */
+    public static function hasRouteParams(mixed $route): bool
+    {
+        return self::routeParams($route) !== [] || (is_string($route) && str_contains($route, ':'));
+    }
+
+    /**
      * The parameters of $server's route that its `auth.resource` puts in its host
      * (`https://{tenant}.example.com/mcp`). The resource's host is lowercased, so such a value is served only in
      * lowercase: `ACME` would share `acme`'s resource and audience while the tools got `ACME`.
@@ -290,6 +301,10 @@ final class McpConfig
     {
         $names = [];
         foreach (explode('/', trim($route, '/')) as $segment) {
+            // The router takes `:name` as a parameter, but the plugin ties tokens and sessions only to `{name}`.
+            if (str_contains($segment, ':')) {
+                return sprintf('the segment "%s" has a colon: write a parameter as {name}', $segment);
+            }
             if (!str_contains($segment, '{') && !str_contains($segment, '}')) {
                 continue;
             }

@@ -68,7 +68,7 @@ trait ResolvesServerTrait
     {
         $route = McpConfig::get('route', $server);
         $params = McpConfig::routeParams($route);
-        if ($params !== [] && $server === McpConfig::DEFAULT_SERVER) {
+        if ($server === McpConfig::DEFAULT_SERVER && McpConfig::hasRouteParams($route)) {
             throw new InvalidArgumentException(sprintf(
                 '"Mcp.route" is "%s": only a named server (Mcp.servers) may have route parameters, so the default '
                 . 'server is not served. Give "Mcp.route" a fixed path and serve "%s" from a named server.',

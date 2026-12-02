@@ -174,6 +174,9 @@ class McpRouteParamsTest extends TestCase
             'a reserved name' => ['/mcp/s/{server}'],
             'a routing key' => ['/mcp/{controller}'],
             'an underscore name' => ['/mcp/{_ext}'],
+            // CakePHP 4 reads a colon as a parameter too.
+            'a colon placeholder' => ['/mcp/t/:tenant'],
+            'a colon inside a segment' => ['/mcp/t:tenant'],
         ];
     }
 
@@ -324,6 +327,30 @@ class McpRouteParamsTest extends TestCase
 
         $this->exec('mcp check');
         $this->assertOutputContains('[FAIL] Endpoint: Mcp.route /mcp/d/{tenant} has parameters');
+    }
+
+    public function testTheDefaultServerIsNotServedOnAColonPlaceholder(): void
+    {
+        // CakePHP 4 matches /mcp/d/acme and /mcp/d/globex with it, and one token would open both.
+        Configure::write('Mcp.route', '/mcp/d/:tenant');
+        Configure::write('Mcp.discovery.scanDirs', ['src/McpTenant']);
+        Configure::write('Mcp.auth', [
+            'mode' => 'external',
+            'resource' => 'http://localhost/mcp/d',
+            'external' => ['issuer' => TestJwt::ISSUER, 'cache' => 'mcp_oauth_test', 'httpClient' => TestJwt::client()],
+        ]);
+
+        // The router says that the placeholder is deprecated.
+        $this->deprecated(function (): void {
+            foreach (['/mcp/d/acme', '/mcp/d/globex'] as $path) {
+                $this->call($path, TestJwt::token(['aud' => 'http://localhost/mcp/d']));
+                $this->assertResponseCode(500);
+                $this->assertArrayNotHasKey('result', $this->json());
+            }
+
+            $this->exec('mcp check');
+            $this->assertOutputContains('[FAIL] Endpoint: Mcp.route /mcp/d/:tenant has parameters');
+        });
     }
 
     public function testMcpCheckShowsThePattern(): void
