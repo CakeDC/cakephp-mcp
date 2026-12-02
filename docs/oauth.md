@@ -86,9 +86,9 @@ Otherwise add it, or `bin/cake oauth check` fails and nobody can connect:
 
 ```php
 // src/Model/Table/UsersTable.php
-use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\Query;
 
-public function findActive(SelectQuery $query): SelectQuery
+public function findActive(Query $query, array $options): Query
 {
     return $query->where([$this->aliasField('active') => true]);
 }
