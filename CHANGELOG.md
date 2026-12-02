@@ -6,6 +6,7 @@
 - Fix: a scope step-up of the MCP client never got the new scope from an authorization server that holds clients to the scopes they registered with (`cakedc/cakephp-oauth-server` does), when `Mcp.clients.<name>.scopes` named only some of the server's. Dynamic registration now names every scope the server lists. A registration made by 2.2.0 stays as it was: delete its row in `mcp_client_registrations` and the next connect registers again.
 - Fix: `connectUrl()` of a user mode client failed with a `MissingRouteException` when the page that called it had a routing prefix, such as `Admin`.
 - Docs: paths below `ROOT` in `docs/mcp-client.md` lacked the directory separator.
+- Docs: `docs/oauth.md` says that the users table needs a finder called `active` in `oauth` mode.
 - Docs: the install command and the links of the oauth plugin, its `OAuthServer.tablePrefix` for applications that already have an `oauth_clients` table, and which version of this plugin is for which CakePHP.
 
 ## 2.2.0 (2026-11-23)
