@@ -8,6 +8,7 @@ use Cake\Http\Client\Adapter\Curl;
 use Cake\Http\Client\AdapterInterface;
 use Cake\Http\Client\Request;
 use CakeDC\Mcp\Client\Exception\ClientException;
+use CakeDC\Mcp\Http\CaFile;
 use Throwable;
 
 /**
@@ -111,7 +112,7 @@ final class CakeGuardedTransport implements GuardedTransportInterface
                     'ssl_verify_peer' => true,
                     'ssl_verify_host' => true,
                     'curl' => $curl,
-                ],
+                ] + CaFile::options(),
             );
         } catch (Throwable $e) {
             // Anything the HTTP layer throws (a gzip body that is not one, say) is this transport's error. The

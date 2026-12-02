@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Client;
 
 use Cake\Http\Client;
+use CakeDC\Mcp\Http\CaFile;
 use Psr\Http\Client\ClientInterface;
 
 /**
@@ -17,7 +18,7 @@ final class CakeHttpClientFactory implements HttpClientFactoryInterface
      */
     public function create(ClientConfig $config): ClientInterface
     {
-        $options = ['timeout' => $config->timeout, 'redirect' => 0];
+        $options = ['timeout' => $config->timeout, 'redirect' => 0] + CaFile::options();
         $proxy = ClientConfig::proxy();
         if ($proxy !== null) {
             // The credentials stay in the URL, so curl sends them to the proxy only (Cake's `username` option

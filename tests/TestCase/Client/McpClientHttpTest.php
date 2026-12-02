@@ -76,6 +76,16 @@ class McpClientHttpTest extends TestCase
         $this->assertSame(['remote'], $this->factory->created);
     }
 
+    public function testEachRequestSaysWhoSendsIt(): void
+    {
+        McpClients::get('remote')->listTools();
+
+        $this->assertNotSame([], $this->server->requests);
+        foreach ($this->server->requests as $request) {
+            $this->assertSame('CakePHP', $request['headers']['user-agent'] ?? null);
+        }
+    }
+
     public function testATokenCallableIsCalledForEachRequest(): void
     {
         $calls = 0;

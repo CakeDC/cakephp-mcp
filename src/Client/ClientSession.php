@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Client;
 
 use CakeDC\Mcp\Client\Exception\ClientException;
+use CakeDC\Mcp\Http\RequestFactory;
 use CakeDC\Mcp\Log\McpLogger;
-use Laminas\Diactoros\RequestFactory;
 use Laminas\Diactoros\StreamFactory;
 use Mcp\Client;
 use Mcp\Client\Transport\HttpTransport;

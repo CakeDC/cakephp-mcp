@@ -4,12 +4,13 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\OAuth;
 
 use Cake\Http\Client;
+use CakeDC\Mcp\Http\CaFile;
+use CakeDC\Mcp\Http\RequestFactory;
 use CakeDC\Mcp\Identity\CurrentIdentity;
 use CakeDC\OAuth\Server\AuthorizationServer;
 use CakeDC\OAuth\Server\Resource\ProtectedResource;
 use CakeDC\OAuthServer\OAuthServer;
 use Firebase\JWT\JWT;
-use Laminas\Diactoros\RequestFactory;
 use LogicException;
 use Mcp\Server\Transport\Http\Middleware\AuthorizationMiddleware;
 use Mcp\Server\Transport\Http\OAuth\AuthorizationTokenValidatorInterface;
@@ -183,7 +184,7 @@ final class ResourceServer
             $external->issuer,
             $external->audiences,
             new CakeCachePool($external->cache),
-            $external->httpClient ?? new Client(['timeout' => 5]),
+            $external->httpClient ?? new Client(['timeout' => 5] + CaFile::options()),
             new RequestFactory(),
             $external->algorithms,
             $external->scopeClaim,
