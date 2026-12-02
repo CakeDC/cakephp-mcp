@@ -73,6 +73,13 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
     public function routes(RouteBuilder $routes): void
     {
         $routes->scope('/', function (RouteBuilder $builder): void {
+            if (Configure::read('TestApp.namedRoute') === true) {
+                // An application that names a route of its own (McpTestTrait test).
+                $builder->connect('/read/{id}', ['controller' => 'Articles', 'action' => 'view'], [
+                    '_name' => 'articles:read',
+                    'pass' => ['id'],
+                ]);
+            }
             $builder->fallbacks();
         });
     }

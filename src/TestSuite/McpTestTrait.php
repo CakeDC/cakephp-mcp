@@ -9,6 +9,7 @@ use Cake\Core\PluginApplicationInterface;
 use Cake\Core\TestSuite\ContainerStubTrait;
 use Cake\Log\Engine\ArrayLog;
 use Cake\Log\Log;
+use Cake\Routing\RouteCollection;
 use Cake\Routing\Router;
 use Cake\Routing\RoutingApplicationInterface;
 use CakeDC\Mcp\Catalog\CatalogScopes;
@@ -1170,13 +1171,15 @@ trait McpTestTrait
      */
     protected function mcpContainer(): ContainerInterface
     {
+        // CakePHP 4 keeps the routes of the last application built in the test, and refuses to connect a name twice.
+        // Only the routes go: the URL filters may come from config/bootstrap.php, which is loaded once.
+        Router::setRouteCollection(new RouteCollection());
         $app = $this->createApp();
         $app->bootstrap();
         if ($app instanceof PluginApplicationInterface) {
             $app->pluginBootstrap();
         }
-        // createApp() resets the routes. Load them as the HTTP and console runners do,
-        // so tools that build URLs work as in production.
+        // Load the routes as the HTTP and console runners do, so tools that build URLs work as in production.
         if ($app instanceof RoutingApplicationInterface) {
             $builder = Router::createRouteBuilder('/');
             $app->routes($builder);
