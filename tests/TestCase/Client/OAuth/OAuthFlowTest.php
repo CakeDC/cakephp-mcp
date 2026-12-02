@@ -100,6 +100,19 @@ class OAuthFlowTest extends TestCase
         $this->assertSame('/settings', $pending->returnTo);
     }
 
+    public function testTheRegistrationNamesEveryScopeOfTheServerSoThatAStepUpCanAskForMore(): void
+    {
+        // RFC 7591: a server may hold the client to the scopes it registered with, for good.
+        Configure::write('Mcp.clients.linear.scopes', ['read']);
+
+        [, $url] = $this->flow()->start('7', self::CALLBACK, '/');
+
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+        $this->assertSame('read', $query['scope'] ?? null);
+        // Without offline_access, which a step-up never adds.
+        $this->assertSame('read write', $this->server->registrations[0]['scope'] ?? null);
+    }
+
     public function testPendingSurvivesTheSession(): void
     {
         [$pending] = $this->start();

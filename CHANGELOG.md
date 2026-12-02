@@ -51,6 +51,7 @@ The entries below are the history of the 2.x line (CakePHP 5). Everything in the
 ## 2.2.1 (2026-12-02)
 
 - Works with `cakedc/cakephp-oauth-server` 2.0, which is its 1.0.1 for CakePHP 5 under a new number: the 1.x line of that plugin is now for CakePHP 4, as it is here. An application in `oauth` mode changes its constraint to `^2.0` to keep getting updates; 1.0.1 goes on working.
+- Fix: a scope step-up of the MCP client never got the new scope from an authorization server that holds clients to the scopes they registered with (`cakedc/cakephp-oauth-server` does), when `Mcp.clients.<name>.scopes` named only some of the server's. Dynamic registration now names every scope the server lists. A registration made by 2.2.0 stays as it was: delete its row in `mcp_client_registrations` and the next connect registers again.
 - Fix: `connectUrl()` of a user mode client failed with a `MissingRouteException` when the page that called it had a routing prefix, such as `Admin`.
 - Docs: paths below `ROOT` in `docs/mcp-client.md` lacked the directory separator.
 - Docs: the install command and the links of the oauth plugin, its `OAuthServer.tablePrefix` for applications that already have an `oauth_clients` table, and which version of this plugin is for which CakePHP.
