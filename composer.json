@@ -18,8 +18,8 @@
     },
     "require-dev": {
         "cakedc/auth": "^10.1 || ^11.0",
-        "cakedc/cakephp-oauth-server": "^1.0",
-        "cakedc/oauth-server": "^1.0",
+        "cakedc/cakephp-oauth-server": "^2.0",
+        "cakedc/oauth-server": "^1.1",
         "cakephp/authentication": "^3.3",
         "cakephp/bake": "^3.0",
         "cakephp/cakephp-codesniffer": "^5.1",
@@ -47,7 +47,7 @@
         {
             "type": "path",
             "url": "../cakephp-oauth-server",
-            "options": {"symlink": true, "versions": {"cakedc/cakephp-oauth-server": "1.x-dev"}}
+            "options": {"symlink": true, "versions": {"cakedc/cakephp-oauth-server": "2.x-dev"}}
         }
     ],
     "autoload": {
