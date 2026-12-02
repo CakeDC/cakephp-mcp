@@ -12,6 +12,7 @@ use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Audit\AuditRecord;
 use CakeDC\Mcp\Audit\AuditSettings;
 use CakeDC\Mcp\Audit\AuditWriter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
@@ -99,6 +100,32 @@ class AuditWriterTest extends TestCase
         );
     }
 
+    public function testNamedServerRecordsCarryTheServer(): void
+    {
+        Configure::write('Mcp.servers.admin', ['route' => '/mcp/admin']);
+
+        (new AuditWriter(AuditSettings::fromConfig('admin')))->write($this->record());
+
+        $this->assertStringContainsString(' request=2 server=admin args=', $this->lines()[0]);
+        $this->assertSame('admin', $this->events[0]->getData()['server'] ?? null);
+    }
+
+    public function testViaIsWrittenWhenSet(): void
+    {
+        $this->writer()->write($this->record(['via' => 'call_tools']));
+
+        $this->assertStringContainsString(' request=2 via=call_tools args=', $this->lines()[0]);
+        $this->assertSame('call_tools', $this->events[0]->getData()['via'] ?? null);
+    }
+
+    public function testDefaultServerRecordsHaveNoServerField(): void
+    {
+        $this->writer()->write($this->record());
+
+        $this->assertStringNotContainsString('server=', $this->lines()[0]);
+        $this->assertArrayNotHasKey('server', $this->events[0]->getData());
+    }
+
     public function testClientTextCannotForgeLinesOrPlaceholders(): void
     {
         $writer = $this->writer();
@@ -152,9 +179,7 @@ class AuditWriterTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider levels
-     */
+    #[DataProvider('levels')]
     public function testLevels(string $outcome, string $level): void
     {
         $this->writer()->write($this->record(['outcome' => $outcome]));
@@ -253,9 +278,7 @@ class AuditWriterTest extends TestCase
         return ['null' => [null], 'list' => [['a', 'b']], 'string' => ['text']];
     }
 
-    /**
-     * @dataProvider notObjects
-     */
+    #[DataProvider('notObjects')]
     public function testNonObjectArgumentsBecomeEmpty(mixed $arguments): void
     {
         $this->assertSame([], $this->writer()->arguments($arguments));

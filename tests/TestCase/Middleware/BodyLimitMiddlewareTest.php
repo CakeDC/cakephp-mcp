@@ -4,13 +4,13 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Test\TestCase\Middleware;
 
 use Cake\Http\Response;
+use Cake\Http\ResponseFactory;
 use Cake\Http\ServerRequest;
+use Cake\Http\StreamFactory;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Middleware\BodyLimitMiddleware;
 use Closure;
-use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\Stream;
-use Laminas\Diactoros\StreamFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -31,11 +31,7 @@ class BodyLimitMiddlewareTest extends TestCase
     public function testAnAnnouncedOversizedBodyIsRefusedWithoutReadingIt(): void
     {
         $unreadable = new class ('php://memory', 'r') extends Stream {
-            /**
-             * @param int $length Bytes to read.
-             * @return string
-             */
-            public function read($length): string
+            public function read(int $length): string
             {
                 throw new RuntimeException('The body must not be read.');
             }
@@ -87,11 +83,7 @@ class BodyLimitMiddlewareTest extends TestCase
                 return null;
             }
 
-            /**
-             * @param int $length Bytes to read.
-             * @return string
-             */
-            public function read($length): string
+            public function read(int $length): string
             {
                 $chunk = parent::read($length);
                 $this->bytesRead += strlen($chunk);
