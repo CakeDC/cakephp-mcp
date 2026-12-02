@@ -80,6 +80,20 @@ describe. Do not run both. An application that already has a table called
 `oauth_clients`, `oauth_tokens`, `oauth_consents` or `oauth_authorization_codes`
 sets `OAuthServer.tablePrefix` before migrating.
 
+The oauth plugin looks people up with a finder called `active` of your `Users`
+table, so that a deactivated person loses access at once. `cakedc/users` has it.
+Otherwise add it, or `bin/cake oauth check` fails and nobody can connect:
+
+```php
+// src/Model/Table/UsersTable.php
+use Cake\ORM\Query\SelectQuery;
+
+public function findActive(SelectQuery $query): SelectQuery
+{
+    return $query->where([$this->aliasField('active') => true]);
+}
+```
+
 ### 2. Declare the MCP endpoint as a resource
 
 In the `OAuthServer` configuration the resource is keyed by the exact URL of
