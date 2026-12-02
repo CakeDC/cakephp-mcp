@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['2.next-cake5', 'master']
+    branches: ['1.next-cake4']
   pull_request:
 
 permissions:
@@ -13,8 +13,8 @@ permissions:
 # released tag so CI does not drift with their branches. Both repositories are public, so the workflow
 # token is enough; a CAKEDC_PRIVATE_REPOS_TOKEN secret is used instead when the organisation defines one.
 env:
-  OAUTH_SERVER_REF: '1.0.0'
-  OAUTH_PLUGIN_REF: '1.0.0'
+  OAUTH_SERVER_REF: '1.1.0'
+  OAUTH_PLUGIN_REF: '1.1.0'
 
 jobs:
   testsuite:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5']
+        php-version: ['8.2', '8.3']
         dependencies: ['highest']
         include:
           - php-version: '8.2'
@@ -77,7 +77,7 @@ jobs:
           token: ${{ secrets.CAKEDC_PRIVATE_REPOS_TOKEN || github.token }}
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.3'
           coverage: none
       - uses: ramsey/composer-install@a8d0d959dab41457692a5e2041bd9b757a119e3f # 3.2.1
         with:
@@ -108,7 +108,7 @@ jobs:
           token: ${{ secrets.CAKEDC_PRIVATE_REPOS_TOKEN || github.token }}
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.4'
+          php-version: '8.3'
           coverage: none
       - uses: ramsey/composer-install@a8d0d959dab41457692a5e2041bd9b757a119e3f # 3.2.1
         with:
