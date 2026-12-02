@@ -67,7 +67,7 @@ class McpCheckCommand extends Command
     /**
      * Where the documentation lives, for the links in the messages.
      */
-    private const DOCS = 'https://github.com/CakeDC/cakephp-mcp/blob/2.next-cake5/docs/';
+    private const DOCS = 'https://github.com/CakeDC/cakephp-mcp/blob/1.next-cake4/docs/';
 
     /**
      * Tools named in a message before it says "and N more".
@@ -1030,7 +1030,7 @@ class McpCheckCommand extends Command
         return ['warn', sprintf(
             'no Log engine takes the errors of the %1$s scope, so a failing tool only answers "Error while '
             . 'executing tool" and its error is not kept anywhere (the debug and error engines of the '
-            . "application skeleton have 'scopes' => null). Add a FileLog with 'scopes' => ['%1\$s'], see %2\$s",
+            . "application skeleton have 'scopes' => false). Add a FileLog with 'scopes' => ['%1\$s'], see %2\$s",
             McpLogger::SCOPE,
             self::DOCS . 'configuration.md#logging',
         )];
@@ -1606,7 +1606,8 @@ class McpCheckCommand extends Command
     }
 
     /**
-     * The host application, without replacing the running plugin collection; or why it cannot be built.
+     * The host application, or why it cannot be built. It shares the plugin collection that is already running, as
+     * every application of CakePHP 4 does.
      *
      * @return \Cake\Http\BaseApplication|string
      */
@@ -1616,12 +1617,7 @@ class McpCheckCommand extends Command
         if (!class_exists($class)) {
             return 'could not find the application class to inspect it';
         }
-        $plugins = Plugin::getCollection();
-        try {
-            $app = new $class(CONFIG);
-        } finally {
-            Plugin::setCollection($plugins);
-        }
+        $app = new $class(CONFIG);
 
         return $app instanceof BaseApplication ? $app : 'the application class is not a BaseApplication';
     }

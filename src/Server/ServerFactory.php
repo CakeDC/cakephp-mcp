@@ -867,7 +867,10 @@ final class ServerFactory
     {
         return new class extends AbstractLogger {
             /**
-             * @inheritDoc
+             * @param mixed $level PSR-3 level.
+             * @param \Stringable|string $message The message.
+             * @param array<mixed> $context Context.
+             * @return void
              */
             public function log(mixed $level, string|Stringable $message, array $context = []): void
             {

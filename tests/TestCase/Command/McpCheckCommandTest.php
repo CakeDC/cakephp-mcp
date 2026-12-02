@@ -116,8 +116,9 @@ class McpCheckCommandTest extends TestCase
 
         $this->assertExitSuccess();
         $this->assertOutputContains('[WARN] Logging: no Log engine takes the errors of the mcp scope');
+        $this->assertOutputContains("the debug and error engines of the application skeleton have 'scopes' => false");
         $this->assertOutputContains("'scopes' => ['mcp']");
-        $this->assertOutputContains('docs/configuration.md#logging');
+        $this->assertOutputContains('/blob/1.next-cake4/docs/configuration.md#logging');
     }
 
     public function testLoggingPassesWithAnEngineForTheMcpScope(): void
@@ -137,6 +138,33 @@ class McpCheckCommandTest extends TestCase
         $this->exec('mcp check');
 
         $this->assertOutputContains('[PASS] Logging: the mcp scope goes to mcp_test');
+    }
+
+    /**
+     * On CakePHP 4 only `false` leaves the scoped messages out: `null` and no `scopes` at all are the same as `[]`.
+     *
+     * @param array<string, mixed> $config
+     * @dataProvider enginesWithoutScopes
+     */
+    public function testAnEngineWithoutScopesTakesEverything(array $config): void
+    {
+        $this->skeletonLogs();
+        Log::setConfig('mcp_test', ['className' => ArrayLog::class] + $config);
+
+        $this->exec('mcp check');
+
+        $this->assertOutputContains('[PASS] Logging: the mcp scope goes to mcp_test');
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function enginesWithoutScopes(): array
+    {
+        return [
+            'null' => [['scopes' => null]],
+            'no key' => [[]],
+        ];
     }
 
     public function testAnEngineWithoutTheErrorLevelDoesNotCount(): void

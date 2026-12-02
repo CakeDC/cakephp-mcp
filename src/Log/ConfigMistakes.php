@@ -9,7 +9,7 @@ use Cake\Log\Log;
 /**
  * Logs the config mistakes of `Mcp.servers` and `Mcp.clients` entries at `error` level, once per process
  * per message (once per request under PHP-FPM), to every log engine that takes an unscoped error (the application skeleton's `error`
- * logger has `'scopes' => null`) or an error in the `mcp` scope. Each engine gets it once.
+ * logger has `'scopes' => false`) or an error in the `mcp` scope. Each engine gets it once.
  */
 final class ConfigMistakes
 {
@@ -40,11 +40,11 @@ final class ConfigMistakes
             if ($levels !== [] && !in_array('error', $levels, true)) {
                 continue;
             }
-            // Unscoped messages reach `null` scopes, scoped ones reach engines that list `mcp`, and `[]`
-            // takes both: the same rules as Log::write(), applied once per engine.
-            $takes = $scopes === null || $scopes === [] || array_intersect($scope, (array)$scopes) !== [];
+            // Unscoped messages reach `false` scopes, scoped ones reach engines that list `mcp`, and `[]` (what a
+            // Cake engine makes of `null` too) takes both: the same rules as Log::write(), applied once per engine.
+            $takes = !is_array($scopes) || $scopes === [] || array_intersect($scope, $scopes) !== [];
             if ($takes) {
-                $engine->log('error', $message, $scopes === null ? ['scope' => []] : ['scope' => $scope]);
+                $engine->log('error', $message, is_array($scopes) ? ['scope' => $scope] : ['scope' => []]);
             }
         }
     }

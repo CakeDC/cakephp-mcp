@@ -137,13 +137,14 @@ class ConfigMistakeTest extends TestCase
             'scopes' => false,
         ]);
         Log::setConfig('catch_all', ['className' => ArrayLog::class, 'scopes' => []]);
+        Log::setConfig('no_scopes', ['className' => ArrayLog::class, 'scopes' => null]);
         try {
             Configure::write('Mcp.servers', ['admin' => ['server' => ['name' => 'Admin']]]);
 
             $this->get('/no-such-page');
             $this->get('/no-such-page');
 
-            foreach (['skeleton_error', 'mcp_mistakes', 'catch_all'] as $config) {
+            foreach (['skeleton_error', 'mcp_mistakes', 'catch_all', 'no_scopes'] as $config) {
                 $engine = Log::engine($config);
                 $this->assertInstanceOf(ArrayLog::class, $engine);
                 $lines = array_values(array_filter($engine->read(), fn(string $line): bool => str_contains($line, '"admin"')));
@@ -157,6 +158,7 @@ class ConfigMistakeTest extends TestCase
             Log::drop('skeleton_debug');
             Log::drop('skeleton_error');
             Log::drop('catch_all');
+            Log::drop('no_scopes');
         }
     }
 

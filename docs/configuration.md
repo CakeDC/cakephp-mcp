@@ -456,11 +456,11 @@ use Cake\Log\Engine\FileLog;
 ],
 ```
 
-The `debug` and `error` engines of the current application skeleton have
-`'scopes' => null`: they only take messages without a scope, so the `mcp`
+The `debug` and `error` engines of the CakePHP 4 application skeleton have
+`'scopes' => false`: they only take messages without a scope, so the `mcp`
 messages (and the `mcp_audit` lines of the [audit log](#audit-log)) reach only
 the engines that list those scopes. An engine with no `scopes` key at all (or
-`'scopes' => []`, as in older skeletons) takes every scope.
+`'scopes' => []` or `null`) takes every scope.
 
 ## Rate limiting
 
