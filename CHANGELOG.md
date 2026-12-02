@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0
+## 1.2.0 (2026-12-02)
 
 The CakePHP 4 release of 2.2.1, with everything 2.2 has on CakePHP 5. Require `^1.2`.
 
