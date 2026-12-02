@@ -5,7 +5,7 @@ namespace CakeDC\Mcp\Controller;
 
 use Cake\Controller\Controller;
 use Cake\Http\Response;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\Log\Log;
 use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\Exception\ClientException;

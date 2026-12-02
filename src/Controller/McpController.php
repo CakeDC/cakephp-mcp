@@ -5,8 +5,6 @@ namespace CakeDC\Mcp\Controller;
 
 use Cake\Controller\Controller;
 use Cake\Http\Response;
-use Cake\Http\ResponseFactory;
-use Cake\Http\StreamFactory;
 use Cake\Log\Log;
 use CakeDC\Mcp\Audit\AuditSettings;
 use CakeDC\Mcp\Audit\AuditWriter;
@@ -24,6 +22,8 @@ use CakeDC\Mcp\OAuth\ResourceServer;
 use CakeDC\Mcp\OAuth\UndeclaredResourceException;
 use CakeDC\Mcp\Server\ServerFactory;
 use Closure;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\StreamFactory;
 use Mcp\Server\Transport\Http\Middleware\CorsMiddleware;
 use Mcp\Server\Transport\Http\Middleware\DnsRebindingProtectionMiddleware;
 use Mcp\Server\Transport\StreamableHttpTransport;
@@ -131,8 +131,8 @@ class McpController extends Controller
      *
      * @param string $server The MCP server.
      * @param array<string, string> $route The values of its route's parameters.
-     * @param \Cake\Http\ResponseFactory $responseFactory For its 403.
-     * @param \Cake\Http\StreamFactory $streamFactory For the body it hands on.
+     * @param \Laminas\Diactoros\ResponseFactory $responseFactory For its 403.
+     * @param \Laminas\Diactoros\StreamFactory $streamFactory For the body it hands on.
      * @param int $maxBodyBytes The largest body it reads.
      * @return \CakeDC\Mcp\Middleware\CatalogScopeMiddleware|null
      */
@@ -166,8 +166,8 @@ class McpController extends Controller
      * @param string $server The MCP server.
      * @param array<string, string> $route The values of its route's parameters.
      * @param \CakeDC\Mcp\Identity\CurrentIdentity $identity Shared with the tools.
-     * @param \Cake\Http\ResponseFactory $responseFactory For its responses.
-     * @param \Cake\Http\StreamFactory $streamFactory For their bodies.
+     * @param \Laminas\Diactoros\ResponseFactory $responseFactory For its responses.
+     * @param \Laminas\Diactoros\StreamFactory $streamFactory For their bodies.
      * @param int $maxBodyBytes The body limit, for the token middleware's scope policy.
      * @return \Psr\Http\Server\MiddlewareInterface
      */

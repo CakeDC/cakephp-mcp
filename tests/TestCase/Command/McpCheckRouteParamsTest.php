@@ -5,10 +5,10 @@ namespace CakeDC\Mcp\Test\TestCase\Command;
 
 use Cake\Cache\Cache;
 use Cake\Cache\Engine\ArrayEngine;
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\Routing\Router;
 use Cake\TestSuite\TestCase;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\Test\Support\OAuthFixtures;
 use CakeDC\Mcp\Test\Support\TestJwt;
 use CakeDC\OAuthServer\OAuthServer;
@@ -22,7 +22,7 @@ class McpCheckRouteParamsTest extends TestCase
 {
     use ConsoleIntegrationTestTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

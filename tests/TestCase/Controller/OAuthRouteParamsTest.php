@@ -21,7 +21,7 @@ class OAuthRouteParamsTest extends TestCase
 {
     use IntegrationTestTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

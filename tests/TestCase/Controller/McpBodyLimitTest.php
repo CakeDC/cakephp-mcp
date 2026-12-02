@@ -21,7 +21,7 @@ class McpBodyLimitTest extends TestCase
     use IntegrationTestTrait;
     use McpHttpTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function tearDown(): void
     {

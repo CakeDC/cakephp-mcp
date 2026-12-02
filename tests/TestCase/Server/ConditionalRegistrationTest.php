@@ -16,7 +16,6 @@ use CakeDC\Mcp\TestSuite\RecordingTransport;
 use InvalidArgumentException;
 use Mcp\Capability\Registry;
 use Mcp\Server\Builder;
-use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 
 /**
@@ -92,7 +91,9 @@ class ConditionalRegistrationTest extends TestCase
         ];
     }
 
-    #[DataProvider('configValues')]
+    /**
+     * @dataProvider configValues
+     */
     public function testConfigStringsThatMeanOffAreOff(mixed $value, bool $registered): void
     {
         // env('FEATURE_X', false) gives the string "false" when .env has FEATURE_X=false.

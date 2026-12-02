@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Client;
 
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\Routing\Router;
 use Cake\Utility\Text;
 use CakeDC\Mcp\Client\Exception\ClientException;

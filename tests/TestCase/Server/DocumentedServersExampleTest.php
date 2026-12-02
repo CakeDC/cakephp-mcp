@@ -5,9 +5,9 @@ namespace CakeDC\Mcp\Test\TestCase\Server;
 
 use Cake\Cache\Cache;
 use Cake\Cache\Engine\ArrayEngine;
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\TestSuite\TestCase;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\TestSuite\McpTestTrait;
 
 /**

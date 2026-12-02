@@ -6,7 +6,7 @@ namespace CakeDC\Mcp\Test\TestCase\Client;
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Client\Response as ClientResponse;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\ClientRegistry;
@@ -20,7 +20,6 @@ use CakeDC\Mcp\Test\Support\FakeOAuthServer;
 use CakeDC\Mcp\Test\Support\FixedHttpClientFactory;
 use CakeDC\Mcp\Test\Support\InterceptingHttpClient;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * `'auth' => 'client_credentials'`: the application gets its own access token from the authorization server with
@@ -111,7 +110,9 @@ class ClientCredentialsTest extends TestCase
         ];
     }
 
-    #[DataProvider('changedSettings')]
+    /**
+     * @dataProvider changedSettings
+     */
     public function testAStoredTokenIsNotReusedOnceTheClientChanges(string $key, mixed $value): void
     {
         McpClients::get('robot')->listTools();
@@ -254,8 +255,8 @@ class ClientCredentialsTest extends TestCase
 
     /**
      * @param array<string, mixed> $config
+     * @dataProvider badConfigs
      */
-    #[DataProvider('badConfigs')]
     public function testIncompleteConfigsFail(array $config, string $named): void
     {
         Configure::write('Mcp.clients.robot', $config);

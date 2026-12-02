@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Client;
 
-use Cake\Http\RequestFactory;
-use Cake\Http\StreamFactory;
 use CakeDC\Mcp\Client\Exception\ClientException;
 use CakeDC\Mcp\Log\McpLogger;
+use Laminas\Diactoros\RequestFactory;
+use Laminas\Diactoros\StreamFactory;
 use Mcp\Client;
 use Mcp\Client\Transport\HttpTransport;
 use Mcp\Client\Transport\StdioTransport;

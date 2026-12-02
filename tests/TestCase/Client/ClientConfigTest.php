@@ -19,7 +19,7 @@ class ClientConfigTest extends TestCase
      * @param array<string, mixed> $config
      * @return void
      */
-    private function expectError(array $config, string $message): void
+    private function expectConfigError(array $config, string $message): void
     {
         Configure::write('Mcp.clients.broken', $config);
         try {
@@ -171,8 +171,8 @@ class ClientConfigTest extends TestCase
 
     public function testUrlOrCommandIsRequiredButNotBoth(): void
     {
-        $this->expectError([], 'needs a "url" (an HTTP server) or a "command"');
-        $this->expectError(['url' => 'https://a.example.com', 'command' => 'php'], 'not both');
+        $this->expectConfigError([], 'needs a "url" (an HTTP server) or a "command"');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'command' => 'php'], 'not both');
     }
 
     public function testUnknownClientFails(): void
@@ -185,8 +185,8 @@ class ClientConfigTest extends TestCase
 
     public function testUnsetTokenFails(): void
     {
-        $this->expectError(['url' => 'https://a.example.com', 'token' => null], '"Mcp.clients.broken.token" is empty');
-        $this->expectError(['url' => 'https://a.example.com', 'token' => ''], '"Mcp.clients.broken.token" is empty');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'token' => null], '"Mcp.clients.broken.token" is empty');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'token' => ''], '"Mcp.clients.broken.token" is empty');
     }
 
     public function testATokenReadFromASecretFileLosesItsLineBreak(): void
@@ -222,7 +222,7 @@ class ClientConfigTest extends TestCase
 
     public function testACacheOnAStdioClientFails(): void
     {
-        $this->expectError(
+        $this->expectConfigError(
             ['command' => 'php', 'args' => ['server.php'], 'cache' => 'default'],
             '"Mcp.clients.broken.cache" is only for a client over HTTP',
         );
@@ -230,16 +230,16 @@ class ClientConfigTest extends TestCase
 
     public function testUserModeNeedsAUrlAndNoToken(): void
     {
-        $this->expectError(['command' => 'php', 'auth' => 'user'], 'user mode needs a "url"');
-        $this->expectError(
+        $this->expectConfigError(['command' => 'php', 'auth' => 'user'], 'user mode needs a "url"');
+        $this->expectConfigError(
             ['url' => 'https://a.example.com', 'auth' => 'user', 'token' => 't'],
             'user mode signs each user in',
         );
-        $this->expectError(
+        $this->expectConfigError(
             ['url' => 'https://a.example.com', 'auth' => 'user', 'headers' => ['authorization' => 'Bearer x']],
             'user mode signs each user in',
         );
-        $this->expectError(['url' => 'https://a.example.com', 'auth' => 'admin'], '"app" or "user"');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'auth' => 'admin'], '"app" or "user"');
 
         Configure::write('Mcp.clients.linear', ['url' => 'https://mcp.example.com/mcp', 'auth' => 'user']);
         $this->assertTrue(ClientConfig::fromConfig('linear')->isUser());
@@ -247,11 +247,11 @@ class ClientConfigTest extends TestCase
 
     public function testConfiguredEndpointsNeedAClientId(): void
     {
-        $this->expectError(
+        $this->expectConfigError(
             ['url' => 'https://a.example.com', 'auth' => 'user', 'tokenUrl' => 'https://a.example.com/token'],
             'needs "authorizationUrl", "tokenUrl" and "clientId" together',
         );
-        $this->expectError(
+        $this->expectConfigError(
             [
                 'url' => 'https://a.example.com', 'auth' => 'user',
                 'authorizationUrl' => 'https://a.example.com/authorize', 'tokenUrl' => 'http://a.example.com/token',
@@ -278,9 +278,9 @@ class ClientConfigTest extends TestCase
 
     public function testOAuthSettingsOnlyInUserMode(): void
     {
-        $this->expectError(['url' => 'https://a.example.com', 'clientId' => 'x'], 'only for user mode');
-        $this->expectError(['url' => 'https://a.example.com', 'scopes' => ['read']], 'only for user mode');
-        $this->expectError(
+        $this->expectConfigError(['url' => 'https://a.example.com', 'clientId' => 'x'], 'only for user mode');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'scopes' => ['read']], 'only for user mode');
+        $this->expectConfigError(
             ['url' => 'https://a.example.com', 'auth' => 'user', 'clientSecret' => 's'],
             '"Mcp.clients.broken.clientSecret" needs "clientId"',
         );
@@ -288,7 +288,7 @@ class ClientConfigTest extends TestCase
 
     public function testASecretWithDiscoveryNeedsTheIssuer(): void
     {
-        $this->expectError(
+        $this->expectConfigError(
             ['url' => 'https://a.example.com', 'auth' => 'user', 'clientId' => 'id', 'clientSecret' => 's'],
             'the secret would go to whatever authorization server the MCP server names',
         );
@@ -309,7 +309,7 @@ class ClientConfigTest extends TestCase
 
     public function testProtocolVersionMustBeKnown(): void
     {
-        $this->expectError(['url' => 'https://a.example.com', 'protocolVersion' => '2020-01-01'], 'protocolVersion');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'protocolVersion' => '2020-01-01'], 'protocolVersion');
 
         Configure::write('Mcp.clients.old', ['url' => 'https://a.example.com', 'protocolVersion' => '2025-06-18']);
         $this->assertSame(ProtocolVersion::V2025_06_18, ClientConfig::fromConfig('old')->protocolVersion);
@@ -317,16 +317,16 @@ class ClientConfigTest extends TestCase
 
     public function testToolPatternsMustBeStrings(): void
     {
-        $this->expectError(['url' => 'https://a.example.com', 'tools' => ['only' => 'get_*']], 'tools.only');
-        $this->expectError(['url' => 'https://a.example.com', 'tools' => ['except' => [1]]], 'tools.except');
-        $this->expectError(['url' => 'https://a.example.com', 'timeout' => 0], 'timeout');
-        $this->expectError(['url' => 'https://a.example.com', 'headers' => ['X' => 1]], 'headers');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'tools' => ['only' => 'get_*']], 'tools.only');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'tools' => ['except' => [1]]], 'tools.except');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'timeout' => 0], 'timeout');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'headers' => ['X' => 1]], 'headers');
     }
 
     public function testUnknownToolKeysFail(): void
     {
         // A misspelled deny list would otherwise allow every tool.
-        $this->expectError(['url' => 'https://a.example.com', 'tools' => ['exclude' => ['delete_*']]], 'tools.exclude');
+        $this->expectConfigError(['url' => 'https://a.example.com', 'tools' => ['exclude' => ['delete_*']]], 'tools.exclude');
     }
 
     public function testNamesAndUserMode(): void

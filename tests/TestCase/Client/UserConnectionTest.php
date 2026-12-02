@@ -5,7 +5,7 @@ namespace CakeDC\Mcp\Test\TestCase\Client;
 
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\Log\Engine\ArrayLog;
 use Cake\Log\Log;
 use Cake\Routing\Router;

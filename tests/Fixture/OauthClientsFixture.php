@@ -10,5 +10,5 @@ use Cake\TestSuite\Fixture\TestFixture;
  */
 class OauthClientsFixture extends TestFixture
 {
-    public array $records = [];
+    public $records = [];
 }

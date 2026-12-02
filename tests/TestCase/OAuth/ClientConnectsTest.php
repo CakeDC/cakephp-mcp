@@ -25,7 +25,7 @@ class ClientConnectsTest extends TestCase
     private const VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
     private const REDIRECT = 'http://127.0.0.1:53682/callback';
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

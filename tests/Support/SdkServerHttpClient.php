@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Test\Support;
 
 use Cake\Http\Client\Response as ClientResponse;
-use Cake\Http\ResponseFactory;
-use Cake\Http\ServerRequestFactory;
-use Cake\Http\StreamFactory;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\StreamFactory;
 use Mcp\Server;
 use Mcp\Server\Session\InMemorySessionStore;
 use Mcp\Server\Transport\StreamableHttpTransport;

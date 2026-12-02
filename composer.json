@@ -11,22 +11,24 @@
         }
     ],
     "require": {
-        "php": ">=8.2",
-        "cakephp/cakephp": "^5.0",
+        "php": "~8.2.0 || ~8.3.0",
+        "cakephp/cakephp": "~4.5.12 || ^4.6.5",
+        "laminas/laminas-diactoros": "^2.2",
         "mcp/sdk": "^0.9",
+        "psr/log": "^2.0 || ^3.0",
         "symfony/finder": "^6.4 || ^7.0 || ^8.0"
     },
     "require-dev": {
-        "cakedc/auth": "^10.1 || ^11.0",
-        "cakedc/cakephp-oauth-server": "^1.0",
-        "cakedc/oauth-server": "^1.0",
-        "cakephp/authentication": "^3.3",
-        "cakephp/bake": "^3.0",
+        "cakedc/auth": "^7.2 || ^9.1",
+        "cakedc/cakephp-oauth-server": "^1.1",
+        "cakedc/oauth-server": "^1.1",
+        "cakephp/authentication": "^2.11.1",
+        "cakephp/bake": "^2.9",
         "cakephp/cakephp-codesniffer": "^5.1",
-        "cakephp/migrations": "^4.0 || ^5.0",
+        "cakephp/migrations": "^3.9",
         "firebase/php-jwt": "^6.10 || ^7.0",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^10.5.5 || ^11.1.3 || ^12.1 || ^13.0",
+        "phpunit/phpunit": "^9.6",
         "psr/cache": "^2.0 || ^3.0"
     },
     "suggest": {
@@ -42,12 +44,12 @@
         {
             "type": "path",
             "url": "../oauth-server",
-            "options": {"symlink": true, "versions": {"cakedc/oauth-server": "1.x-dev"}}
+            "options": {"symlink": true, "versions": {"cakedc/oauth-server": "1.1.0"}}
         },
         {
             "type": "path",
             "url": "../cakephp-oauth-server",
-            "options": {"symlink": true, "versions": {"cakedc/cakephp-oauth-server": "1.x-dev"}}
+            "options": {"symlink": true, "versions": {"cakedc/cakephp-oauth-server": "1.1.0"}}
         }
     ],
     "autoload": {
@@ -73,7 +75,5 @@
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "php-http/discovery": false
         }
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    }
 }

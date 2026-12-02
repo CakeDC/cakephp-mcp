@@ -6,7 +6,7 @@ namespace CakeDC\Mcp\Test\TestCase\Client;
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
 use Cake\Http\Client\Response as ClientResponse;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\ClientRegistry;
 use CakeDC\Mcp\Client\Http\EndpointGuard;

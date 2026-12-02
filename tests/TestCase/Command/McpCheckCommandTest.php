@@ -6,7 +6,6 @@ namespace CakeDC\Mcp\Test\TestCase\Command;
 use Cake\Cache\Cache;
 use Cake\Cache\Engine\ArrayEngine;
 use Cake\Console\ConsoleIo;
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Console\TestSuite\StubConsoleInput;
 use Cake\Console\TestSuite\StubConsoleOutput;
 use Cake\Core\Configure;
@@ -21,6 +20,7 @@ use CakeDC\Mcp\Authorization\RbacToolAuthorizer;
 use CakeDC\Mcp\Client\ClientRegistry;
 use CakeDC\Mcp\Client\McpClients;
 use CakeDC\Mcp\Command\McpCheckCommand;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\Test\Support\OAuthFixtures;
 use CakeDC\Mcp\Test\Support\StaticHostResolver;
 use CakeDC\OAuthServer\OAuthServer;
@@ -28,7 +28,6 @@ use Mcp\Schema\Enum\CacheScope;
 use Mcp\Schema\Extension\Apps\McpApps;
 use Mcp\Server\Builder;
 use Mcp\Server\Wire\CachePolicy;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use TestApp\Authenticator\ApiTokenAuthenticator;
 use TestApp\ContentAuthorizer;
@@ -38,7 +37,7 @@ class McpCheckCommandTest extends TestCase
 {
     use ConsoleIntegrationTestTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {
@@ -101,12 +100,12 @@ class McpCheckCommandTest extends TestCase
     }
 
     /**
-     * The debug and error engines of the current cakephp/app skeleton.
+     * The debug and error engines of the cakephp/app 4.x skeleton: `false` takes only messages without a scope.
      */
     private function skeletonLogs(): void
     {
-        Log::setConfig('skeleton_debug', ['className' => ArrayLog::class, 'scopes' => null, 'levels' => ['notice', 'info', 'debug']]);
-        Log::setConfig('skeleton_error', ['className' => ArrayLog::class, 'scopes' => null, 'levels' => ['warning', 'error', 'critical', 'alert', 'emergency']]);
+        Log::setConfig('skeleton_debug', ['className' => ArrayLog::class, 'scopes' => false, 'levels' => ['notice', 'info', 'debug']]);
+        Log::setConfig('skeleton_error', ['className' => ArrayLog::class, 'scopes' => false, 'levels' => ['warning', 'error', 'critical', 'alert', 'emergency']]);
     }
 
     public function testLoggingWarnsWhenNoEngineTakesTheMcpScope(): void
@@ -308,8 +307,8 @@ class McpCheckCommandTest extends TestCase
 
     /**
      * @param array<string, mixed> $rule
+     * @dataProvider toolRules
      */
-    #[DataProvider('toolRules')]
     public function testRbacWithARuleForTheToolsPasses(array $rule): void
     {
         $this->rbac([$rule]);

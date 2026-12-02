@@ -11,14 +11,13 @@ use CakeDC\Mcp\Test\Support\OAuthFixtures;
 use CakeDC\OAuthServer\OAuthServer;
 use CakeDC\OAuthServer\TestSuite\OAuthTestTrait;
 use Mcp\Server\Authorization\AccessToken;
-use PHPUnit\Framework\Attributes\DataProvider;
 use TestApp\OAuthTestConfig;
 
 class OAuthServerTokenValidatorTest extends TestCase
 {
     use OAuthTestTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     private CurrentIdentity $current;
 
@@ -140,7 +139,9 @@ class OAuthServerTokenValidatorTest extends TestCase
         ];
     }
 
-    #[DataProvider('notAnIdentity')]
+    /**
+     * @dataProvider notAnIdentity
+     */
     public function testIdentityResolverReturningAScalarRejectsTheToken(mixed $returned): void
     {
         $token = $this->oauthTokenFor(1, ['notes:read'], OAuthTestConfig::MCP);

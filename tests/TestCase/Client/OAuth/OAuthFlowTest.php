@@ -5,7 +5,7 @@ namespace CakeDC\Mcp\Test\TestCase\Client\OAuth;
 
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\Exception\ClientException;
 use CakeDC\Mcp\Client\OAuth\OAuthException;

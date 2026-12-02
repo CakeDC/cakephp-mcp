@@ -7,7 +7,6 @@ use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Server\CacheHints;
 use InvalidArgumentException;
 use Mcp\Schema\Enum\CacheScope;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class CacheHintsTest extends TestCase
 {
@@ -52,7 +51,9 @@ class CacheHintsTest extends TestCase
         ];
     }
 
-    #[DataProvider('invalidConfigs')]
+    /**
+     * @dataProvider invalidConfigs
+     */
     public function testInvalidConfigFails(mixed $config): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -21,7 +21,7 @@ class OAuthDocsExampleTest extends TestCase
     use IntegrationTestTrait;
     use OAuthTestTrait;
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

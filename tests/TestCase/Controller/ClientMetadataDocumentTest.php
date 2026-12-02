@@ -12,7 +12,6 @@ use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\McpClients;
 use CakeDC\Mcp\Client\OAuth\ClientMetadataDocument;
 use CakeDC\Mcp\Test\Support\FakeOAuthServer;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The OAuth Client ID Metadata Document of each user mode client, at <route>/<name>/client.json, whose URL is the
@@ -123,7 +122,9 @@ class ClientMetadataDocumentTest extends TestCase
         ];
     }
 
-    #[DataProvider('baseUrls')]
+    /**
+     * @dataProvider baseUrls
+     */
     public function testTheDocumentIsOnlyUsedWithAPublicHttpsBaseUrl(string $base, bool $public): void
     {
         // Loads the routes, as a request of the application does.

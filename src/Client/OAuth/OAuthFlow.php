@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Client\OAuth;
 
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\Store\ConnectionStoreInterface;
 use CakeDC\Mcp\Client\Store\StoredConnection;

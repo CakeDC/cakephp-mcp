@@ -7,7 +7,7 @@ use Cake\Cache\Cache;
 use Cake\Cache\Engine\ArrayEngine;
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\ClientRegistry;

@@ -30,7 +30,7 @@ class McpServersInheritanceTest extends TestCase
     private const ADMIN = 'http://localhost/mcp/admin';
     private const ADMIN_METADATA = 'http://localhost/.well-known/oauth-protected-resource/mcp/admin';
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

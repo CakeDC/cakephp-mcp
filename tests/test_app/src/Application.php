@@ -27,7 +27,7 @@ use TestApp\Authenticator\ApiTokenAuthenticator;
 use TestApp\Middleware\AuthorizationSpyMiddleware;
 
 /**
- * Minimal host app: the middleware queue a real Cake 5 app would have, plus a
+ * Minimal host app: the middleware queue a real CakePHP 4 app would have, plus a
  * Bearer token authenticator, a session login, optionally the authorization
  * server of the oauth plugin, and catch-all fallback routes (to prove the MCP
  * route still wins).
@@ -84,6 +84,9 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
     public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
     {
         $service = new AuthenticationService();
+        $service->loadIdentifier('Authentication.Callback', [
+            'callback' => fn(array $data): ?ArrayObject => TestTokens::identity($data['token'] ?? null),
+        ]);
         if (Configure::read('TestApp.sessionFirst') === true) {
             // The wrong order, which `oauth check` fails (oauth check test).
             $service->loadAuthenticator('Authentication.Session', ['sessionKey' => 'Auth']);
@@ -105,11 +108,6 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         $service->loadAuthenticator('Authentication.Token', [
             'header' => 'Authorization',
             'tokenPrefix' => 'Bearer',
-            'identifier' => [
-                'Authentication.Callback' => [
-                    'callback' => fn(array $data): ?ArrayObject => TestTokens::identity($data['token'] ?? null),
-                ],
-            ],
         ]);
         if (Configure::read('TestApp.sessionFirst') !== true) {
             // The browser login the oauth plugin's consent page needs, after the Token authenticators.

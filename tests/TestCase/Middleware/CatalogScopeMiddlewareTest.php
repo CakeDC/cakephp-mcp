@@ -4,11 +4,11 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Test\TestCase\Middleware;
 
 use Cake\Http\Response;
-use Cake\Http\ResponseFactory;
 use Cake\Http\ServerRequest;
-use Cake\Http\StreamFactory;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Middleware\CatalogScopeMiddleware;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\StreamFactory;
 use Mcp\Server\Authorization\AccessToken;
 use Mcp\Server\Transport\Http\OAuth\ProtectedResourceMetadata;
 use Mcp\Server\Transport\Http\OAuth\ScopePolicy;

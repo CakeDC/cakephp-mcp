@@ -15,9 +15,9 @@ use Cake\Utility\Inflector;
 abstract class McpBakeCommand extends SimpleBakeCommand
 {
     /**
-     * @var string
+     * @inheritDoc
      */
-    public string $pathFragment = 'Mcp/';
+    public $pathFragment = 'Mcp/';
 
     /**
      * What is baked: `tool`, `resource` or `prompt`.

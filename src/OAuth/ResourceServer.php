@@ -4,12 +4,12 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\OAuth;
 
 use Cake\Http\Client;
-use Cake\Http\RequestFactory;
 use CakeDC\Mcp\Identity\CurrentIdentity;
 use CakeDC\OAuth\Server\AuthorizationServer;
 use CakeDC\OAuth\Server\Resource\ProtectedResource;
 use CakeDC\OAuthServer\OAuthServer;
 use Firebase\JWT\JWT;
+use Laminas\Diactoros\RequestFactory;
 use LogicException;
 use Mcp\Server\Transport\Http\Middleware\AuthorizationMiddleware;
 use Mcp\Server\Transport\Http\OAuth\AuthorizationTokenValidatorInterface;

@@ -29,6 +29,12 @@ class ChallengeStatusTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * In a process of its own: PHPUnit 9 prints its header first, and a response code cannot be set after output.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function testA403ChallengeKeepsItsStatus(): void
     {
         ChallengeStatus::keep((new Response())->withStatus(403)->withHeader('WWW-Authenticate', 'Bearer error="insufficient_scope"'));

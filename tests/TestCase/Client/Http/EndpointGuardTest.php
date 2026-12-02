@@ -7,7 +7,6 @@ use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\Http\BlockedUrlException;
 use CakeDC\Mcp\Client\Http\EndpointGuard;
 use CakeDC\Mcp\Test\Support\StaticHostResolver;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class EndpointGuardTest extends TestCase
 {
@@ -63,7 +62,9 @@ class EndpointGuardTest extends TestCase
         ];
     }
 
-    #[DataProvider('refusedBehindAProxy')]
+    /**
+     * @dataProvider refusedBehindAProxy
+     */
     public function testBehindAProxyNameChecksStay(string $url): void
     {
         $guard = new EndpointGuard($this->resolver, proxied: true);
@@ -166,7 +167,9 @@ class EndpointGuardTest extends TestCase
         ];
     }
 
-    #[DataProvider('privateAddresses')]
+    /**
+     * @dataProvider privateAddresses
+     */
     public function testAHostResolvingToAPrivateAddressIsRefused(string $address): void
     {
         $this->resolver->add('internal.example.com', [$address]);
@@ -209,7 +212,9 @@ class EndpointGuardTest extends TestCase
         ];
     }
 
-    #[DataProvider('refusedUrls')]
+    /**
+     * @dataProvider refusedUrls
+     */
     public function testRefusedUrls(string $url): void
     {
         $this->expectException(BlockedUrlException::class);

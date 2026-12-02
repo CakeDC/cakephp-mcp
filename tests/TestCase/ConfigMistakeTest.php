@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Test\TestCase;
 
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\Log\Engine\ArrayLog;
 use Cake\Log\Log;
@@ -12,8 +11,8 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Log\ConfigMistakes;
 use CakeDC\Mcp\McpConfig;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\Test\Support\McpHttpTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use TestApp\TestTokens;
 use Throwable;
 
@@ -76,7 +75,9 @@ class ConfigMistakeTest extends TestCase
         ];
     }
 
-    #[DataProvider('mistakes')]
+    /**
+     * @dataProvider mistakes
+     */
     public function testAPageOfTheApplicationKeepsWorking(string $key, mixed $value, string $entry): void
     {
         Configure::write('Mcp.' . $key, $value);
@@ -90,7 +91,9 @@ class ConfigMistakeTest extends TestCase
         $this->assertResponseCode(404);
     }
 
-    #[DataProvider('mistakes')]
+    /**
+     * @dataProvider mistakes
+     */
     public function testTheDefaultServerKeepsWorking(string $key, mixed $value, string $entry): void
     {
         Configure::write('Mcp.' . $key, $value);
@@ -101,7 +104,9 @@ class ConfigMistakeTest extends TestCase
         $this->assertStringContainsString('"tools"', (string)$this->_response?->getBody());
     }
 
-    #[DataProvider('mistakes')]
+    /**
+     * @dataProvider mistakes
+     */
     public function testTheMistakeIsLoggedWithItsEntry(string $key, mixed $value, string $entry): void
     {
         Configure::write('Mcp.' . $key, $value);
@@ -116,7 +121,7 @@ class ConfigMistakeTest extends TestCase
     }
 
     /**
-     * The application skeleton's `debug` and `error` loggers have `'scopes' => null`, which takes only
+     * The application skeleton's `debug` and `error` loggers have `'scopes' => false`, which takes only
      * messages without a scope: a mistake must still reach its error log, once, next to a scoped `mcp` log.
      */
     public function testTheMistakeReachesTheSkeletonErrorLogOncePerProcess(): void
@@ -124,12 +129,12 @@ class ConfigMistakeTest extends TestCase
         Log::setConfig('skeleton_debug', [
             'className' => ArrayLog::class,
             'levels' => ['notice', 'info', 'debug'],
-            'scopes' => null,
+            'scopes' => false,
         ]);
         Log::setConfig('skeleton_error', [
             'className' => ArrayLog::class,
             'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
-            'scopes' => null,
+            'scopes' => false,
         ]);
         Log::setConfig('catch_all', ['className' => ArrayLog::class, 'scopes' => []]);
         try {
@@ -155,7 +160,9 @@ class ConfigMistakeTest extends TestCase
         }
     }
 
-    #[DataProvider('mistakes')]
+    /**
+     * @dataProvider mistakes
+     */
     public function testMcpCheckRunsAndFailsOnTheEntry(string $key, mixed $value, string $entry): void
     {
         Configure::write('Mcp.' . $key, $value);

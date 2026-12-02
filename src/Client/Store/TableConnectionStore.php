@@ -5,7 +5,7 @@ namespace CakeDC\Mcp\Client\Store;
 
 use Cake\Database\Exception\QueryException;
 use Cake\Datasource\EntityInterface;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\Table;
 use Cake\Utility\Security;

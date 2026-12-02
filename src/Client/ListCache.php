@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Client;
 
 use Cake\Cache\Cache;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use CakeDC\Mcp\Client\Store\TableConnectionStore;
 use Mcp\Schema\Enum\CacheScope;
 

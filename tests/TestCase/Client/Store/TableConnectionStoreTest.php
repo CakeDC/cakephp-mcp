@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Test\TestCase\Client\Store;
 
 use Cake\Datasource\ConnectionManager;
-use Cake\I18n\DateTime;
+use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
 use Cake\Utility\Security;
 use CakeDC\Mcp\Client\Store\Registration;

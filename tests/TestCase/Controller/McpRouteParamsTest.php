@@ -5,7 +5,6 @@ namespace CakeDC\Mcp\Test\TestCase\Controller;
 
 use Cake\Cache\Cache;
 use Cake\Cache\Engine\ArrayEngine;
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\Http\ServerRequest;
 use Cake\Log\Engine\ArrayLog;
@@ -15,10 +14,10 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Controller\McpController;
 use CakeDC\Mcp\McpConfig;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\Test\Support\TestJwt;
 use Closure;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 use TestApp\TestTokens;
 
@@ -178,7 +177,9 @@ class McpRouteParamsTest extends TestCase
         ];
     }
 
-    #[DataProvider('badPatterns')]
+    /**
+     * @dataProvider badPatterns
+     */
     public function testABadPatternStopsThatServerAndMcpCheckSaysWhy(string $route): void
     {
         Configure::write('Mcp.servers.tenants.route', $route);
@@ -202,7 +203,9 @@ class McpRouteParamsTest extends TestCase
         ];
     }
 
-    #[DataProvider('requestsNamingAServer')]
+    /**
+     * @dataProvider requestsNamingAServer
+     */
     public function testOnlyTheServerOfThePathIsServed(string $path, ?string $expected): void
     {
         // As if a route of the application passed a name as the server param.
@@ -227,7 +230,9 @@ class McpRouteParamsTest extends TestCase
         ];
     }
 
-    #[DataProvider('fixedBindings')]
+    /**
+     * @dataProvider fixedBindings
+     */
     public function testAFixedResourceOrAudienceStopsTheServer(string $key, string $value): void
     {
         $this->external();

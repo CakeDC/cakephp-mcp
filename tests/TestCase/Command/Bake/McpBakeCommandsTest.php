@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Test\TestCase\Command\Bake;
 
-use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Core\Configure;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Schema\SchemaLint;
+use CakeDC\Mcp\Test\Support\ConsoleIntegrationTestTrait;
 use CakeDC\Mcp\TestSuite\RecordingTransport;
 use Closure;
 use Mcp\Server;

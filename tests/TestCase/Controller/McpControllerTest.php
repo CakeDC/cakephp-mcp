@@ -13,7 +13,6 @@ use CakeDC\Mcp\McpConfig;
 use Mcp\Schema\Enum\CacheScope;
 use Mcp\Server\Builder;
 use Mcp\Server\Wire\CachePolicy;
-use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 use TestApp\AuthorizationSpy;
 use TestApp\TestTokens;
@@ -85,7 +84,9 @@ class McpControllerTest extends TestCase
         ];
     }
 
-    #[DataProvider('invalidUtf8Headers')]
+    /**
+     * @dataProvider invalidUtf8Headers
+     */
     public function testAnMcpHeaderThatIsNotUtf8IsABadRequest(string $header, string $value): void
     {
         $headers = $this->modernHeaders('tools/call', 'echo');

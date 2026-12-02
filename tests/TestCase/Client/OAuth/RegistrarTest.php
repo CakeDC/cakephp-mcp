@@ -16,7 +16,6 @@ use CakeDC\Mcp\Client\Store\TableConnectionStore;
 use CakeDC\Mcp\McpPlugin;
 use CakeDC\Mcp\Test\Support\FakeOAuthServer;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class RegistrarTest extends TestCase
 {
@@ -129,8 +128,8 @@ class RegistrarTest extends TestCase
     /**
      * @param string $base App.fullBaseUrl.
      * @param list<string> $addresses What its host resolves to.
+     * @dataProvider sitesNoAuthorizationServerReaches
      */
-    #[DataProvider('sitesNoAuthorizationServerReaches')]
     public function testAutoRegistersOnASiteNoAuthorizationServerReaches(string $base, array $addresses): void
     {
         $this->server->dns->add((string)parse_url($base, PHP_URL_HOST), $addresses);

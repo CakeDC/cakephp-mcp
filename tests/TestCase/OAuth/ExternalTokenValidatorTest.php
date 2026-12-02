@@ -16,7 +16,6 @@ use CakeDC\Mcp\OAuth\ResourceServer;
 use CakeDC\Mcp\Test\Support\FakeHttpClient;
 use CakeDC\Mcp\Test\Support\TestJwt;
 use Mcp\Server\Authorization\AccessToken;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class ExternalTokenValidatorTest extends TestCase
 {
@@ -149,7 +148,9 @@ class ExternalTokenValidatorTest extends TestCase
         ];
     }
 
-    #[DataProvider('forgedTokens')]
+    /**
+     * @dataProvider forgedTokens
+     */
     public function testForgedOrDisallowedTokensAreRejected(string $builder): void
     {
         $token = $builder === 'hmac' ? TestJwt::hmac('a-shared-secret-of-sufficient-length-32') : TestJwt::$builder();
@@ -194,7 +195,9 @@ class ExternalTokenValidatorTest extends TestCase
         ];
     }
 
-    #[DataProvider('notAnIdentity')]
+    /**
+     * @dataProvider notAnIdentity
+     */
     public function testIdentityResolverReturningAScalarRejectsTheToken(mixed $returned): void
     {
         Configure::write('Mcp.auth.identity', fn(): mixed => $returned);

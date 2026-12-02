@@ -32,7 +32,7 @@ class McpOAuthTest extends TestCase
 
     private const METADATA_URL = 'http://localhost/.well-known/oauth-protected-resource/mcp';
 
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

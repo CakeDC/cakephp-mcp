@@ -6,7 +6,6 @@ namespace CakeDC\Mcp\Test\TestCase\Client;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Client\ServerUrlPolicy;
 use InvalidArgumentException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 class ServerUrlPolicyTest extends TestCase
 {
@@ -28,7 +27,9 @@ class ServerUrlPolicyTest extends TestCase
         ];
     }
 
-    #[DataProvider('allowed')]
+    /**
+     * @dataProvider allowed
+     */
     public function testAllowed(string $url, bool $allowInsecure): void
     {
         ServerUrlPolicy::check($url, $allowInsecure, 'Mcp.clients.x.url');
@@ -53,7 +54,9 @@ class ServerUrlPolicyTest extends TestCase
         ];
     }
 
-    #[DataProvider('refused')]
+    /**
+     * @dataProvider refused
+     */
     public function testRefused(string $url, bool $allowInsecure): void
     {
         $this->expectException(InvalidArgumentException::class);

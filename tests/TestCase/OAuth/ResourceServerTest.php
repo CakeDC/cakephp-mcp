@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Test\TestCase\OAuth;
 
 use Cake\Core\Configure;
-use Cake\Http\ResponseFactory;
-use Cake\Http\StreamFactory;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\Identity\CurrentIdentity;
 use CakeDC\Mcp\OAuth\AuthSettings;
@@ -13,6 +11,8 @@ use CakeDC\Mcp\OAuth\OAuthServerTokenValidator;
 use CakeDC\Mcp\OAuth\ResourceServer;
 use CakeDC\Mcp\Test\Support\OAuthFixtures;
 use CakeDC\OAuthServer\OAuthServer;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\StreamFactory;
 use LogicException;
 use Mcp\Server\Transport\Http\Middleware\AuthorizationMiddleware;
 use ReflectionProperty;
@@ -21,7 +21,7 @@ use TestApp\OAuthTestConfig;
 
 class ResourceServerTest extends TestCase
 {
-    protected array $fixtures = OAuthFixtures::ALL;
+    protected $fixtures = OAuthFixtures::ALL;
 
     protected function setUp(): void
     {

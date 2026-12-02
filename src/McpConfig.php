@@ -214,8 +214,9 @@ final class McpConfig
     }
 
     /**
-     * The path of $request as the router matches it, without trailing slashes. The router of CakePHP 5.3.7 and later
-     * percent-decodes each segment and keeps an encoded slash inside its segment; older ones decode the whole path.
+     * The path of $request as the router matches it, without trailing slashes. The router of CakePHP 4.5.12 and
+     * 4.6.5 percent-decodes each segment and keeps an encoded slash inside its segment; older ones decode the whole
+     * path.
      *
      * @param \Psr\Http\Message\ServerRequestInterface $request The request.
      * @param bool|null $bySegment Whether to decode as the newer router does; null follows the installed one.

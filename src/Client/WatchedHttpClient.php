@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace CakeDC\Mcp\Client;
 
 use Cake\Http\Client\Response;
-use Cake\Http\StreamFactory;
 use CakeDC\Mcp\Client\Http\GuardedHttp;
+use Laminas\Diactoros\StreamFactory;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
