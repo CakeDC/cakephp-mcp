@@ -155,7 +155,7 @@ on its `Clients` line, without their secret.
     'clients' => [
         'files' => [
             'command' => 'npx',
-            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . 'webroot' . DS . 'files'],
+            'args' => ['-y', '@modelcontextprotocol/server-filesystem', WWW_ROOT . 'files'],
             'env' => ['NODE_ENV' => 'production'],
         ],
     ],
@@ -169,7 +169,7 @@ directory.
 
 Give the program in `command` and each argument in `args`: arguments are
 quoted, so a value with spaces stays one argument. A `command` that is the path
-of a program with a space in it (`ROOT . 'bin/my server'`, a project under
+of a program with a space in it (`ROOT . DS . 'bin/my server'`, a project under
 `/Users/me/My Projects`) works on Linux and macOS. On Windows such a path does
 not start yet; put the program in a directory without spaces.
 
@@ -234,7 +234,9 @@ offer `connectUrl()` again.
    application serves, and nothing is registered or stored. Otherwise the
    application registers itself there once (dynamic client registration, RFC
    7591) as a public client, and keeps the registration for every user. The
-   registration names the scopes it will ask for (`scope`) and an
+   registration names the scopes it will ask for and every other one the server
+   lists in its metadata (`scope`), because some authorization servers never
+   give a client more than it registered with, and an
    `application_type`: `web`, or `native` when the callback is on this machine
    (`localhost`), as the MCP specification asks for OpenID Connect servers. The callback URL it registers is built from
    `App.fullBaseUrl`, which by default comes from the `Host` header of the
@@ -614,7 +616,7 @@ its current address, scopes and how to get a token.
         // A filesystem server on this machine.
         'files' => [
             'command' => 'npx',
-            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . 'storage'],
+            'args' => ['-y', '@modelcontextprotocol/server-filesystem', ROOT . DS . 'storage'],
         ],
     ],
 ],

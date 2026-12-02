@@ -89,7 +89,7 @@ final class Registrar
             'POST',
             $server->registrationUrl,
             ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
-            (string)json_encode(self::registrationRequest($redirectUri, $server->scopes), JSON_UNESCAPED_SLASHES),
+            (string)json_encode(self::registrationRequest($redirectUri, $server), JSON_UNESCAPED_SLASHES),
             (float)$config->timeout,
         ), false);
         $answer = $response->json();
@@ -119,14 +119,15 @@ final class Registrar
 
     /**
      * The dynamic registration request (RFC 7591). `application_type` is `native` for a callback on this machine
-     * and `web` otherwise, as the MCP specification asks of OpenID Connect servers; `scope` is the scopes the
-     * client will ask for, when there are any.
+     * and `web` otherwise, as the MCP specification asks of OpenID Connect servers. `scope` is the most the client
+     * may ever ask for, and the registration is kept: so it names what the sign-in asks for and every other scope the
+     * server has, or a later step-up would be trimmed.
      *
      * @param string $redirectUri The callback URL.
-     * @param list<string> $scopes The scopes to ask for.
+     * @param \CakeDC\Mcp\Client\OAuth\AuthServer $server The authorization server.
      * @return array<string, mixed>
      */
-    private static function registrationRequest(string $redirectUri, array $scopes): array
+    private static function registrationRequest(string $redirectUri, AuthServer $server): array
     {
         $host = strtolower(trim((string)parse_url($redirectUri, PHP_URL_HOST), '[]'));
         $local = $host === 'localhost' || str_ends_with($host, '.localhost')
@@ -140,6 +141,7 @@ final class Registrar
             'token_endpoint_auth_method' => 'none',
             'application_type' => $local ? 'native' : 'web',
         ];
+        $scopes = array_unique([...$server->scopes, ...$server->resourceScopes]);
         if ($scopes !== []) {
             $request['scope'] = implode(' ', $scopes);
         }

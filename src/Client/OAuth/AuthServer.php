@@ -21,6 +21,7 @@ final class AuthServer
      * @param bool $trusted Whether the endpoints come from the config (then not through the guard).
      * @param bool $metadataDocuments Whether it accepts a Client ID Metadata Document URL as `client_id`
      *   (`client_id_metadata_document_supported`).
+     * @param list<string> $resourceScopes Every scope the MCP server says it has (`scopes_supported` of its metadata).
      */
     public function __construct(
         public readonly string $issuer,
@@ -34,6 +35,7 @@ final class AuthServer
         public readonly array $authMethods,
         public readonly bool $trusted,
         public readonly bool $metadataDocuments = false,
+        public readonly array $resourceScopes = [],
     ) {
     }
 }

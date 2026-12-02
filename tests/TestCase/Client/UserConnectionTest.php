@@ -5,6 +5,7 @@ namespace CakeDC\Mcp\Test\TestCase\Client;
 
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
+use Cake\Http\ServerRequest;
 use Cake\I18n\DateTime;
 use Cake\Log\Engine\ArrayLog;
 use Cake\Log\Log;
@@ -409,6 +410,17 @@ class UserConnectionTest extends TestCase
             'http://localhost/mcp-client/linear/connect?redirect=%2Fsettings',
             McpClients::get('linear')->for(7)->connectUrl('/settings'),
         );
+        $this->assertSame('http://localhost/mcp-client/linear/connect', McpClients::get('linear')->for(7)->connectUrl());
+    }
+
+    public function testConnectUrlFromAControllerWithAPrefix(): void
+    {
+        (new McpPlugin())->routes(Router::createRouteBuilder('/'));
+        Router::setRequest(new ServerRequest([
+            'url' => '/admin/integrations',
+            'params' => ['prefix' => 'Admin', 'plugin' => null, 'controller' => 'Integrations', 'action' => 'index', 'pass' => []],
+        ]));
+
         $this->assertSame('http://localhost/mcp-client/linear/connect', McpClients::get('linear')->for(7)->connectUrl());
     }
 
