@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Test\TestCase\Client\Store;
 
+use Cake\Database\TypeFactory;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\FrozenTime as DateTime;
 use Cake\TestSuite\TestCase;
@@ -209,6 +210,23 @@ class TableConnectionStoreTest extends TestCase
 
         $this->assertFalse($this->store->saveRefreshed(self::connection()->withTokens('at-old-2', 'rt-old-2', null, null), 'claim-a'));
         $this->assertSame('at-new-account', $this->store->get('linear', '7')?->accessToken);
+    }
+
+    public function testTheExpiryIsReadWhenTheApplicationUsesMutableDates(): void
+    {
+        $this->store->save(self::connection());
+        $expires = null;
+        $this->deprecated(function () use (&$expires): void {
+            $type = TypeFactory::build('datetime');
+            $type->useMutable();
+            try {
+                $expires = (new TableConnectionStore())->get('linear', '7')?->expiresAt;
+            } finally {
+                $type->useImmutable();
+            }
+        });
+
+        $this->assertSame(1_900_000_000, $expires);
     }
 
     public function testTwoFirstSavesAtOnceBothSucceedAndTheLastWins(): void

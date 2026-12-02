@@ -9,6 +9,7 @@ use Cake\ORM\Locator\LocatorAwareTrait;
 use Cake\ORM\Table;
 use Cake\Utility\Security;
 use CakeDC\Mcp\Client\ClientConfig;
+use DateTimeInterface;
 use InvalidArgumentException;
 use PDOException;
 use Throwable;
@@ -61,6 +62,7 @@ class TableConnectionStore implements ConnectionStoreInterface
         ) {
             return null;
         }
+        // Not FrozenTime: an application may have its dates mutable (`TypeFactory::build('datetime')->useMutable()`).
         $expires = $row->get('expires');
 
         return new StoredConnection(
@@ -68,7 +70,7 @@ class TableConnectionStore implements ConnectionStoreInterface
             $userId,
             $access,
             $refresh,
-            $expires instanceof DateTime ? $expires->getTimestamp() : null,
+            $expires instanceof DateTimeInterface ? $expires->getTimestamp() : null,
             self::nullableString($row->get('scope')),
             (string)$row->get('issuer'),
             (string)$row->get('token_url'),
