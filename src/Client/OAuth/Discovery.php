@@ -197,6 +197,7 @@ final class Discovery
             is_array($authMethods) ? array_values(array_filter($authMethods, 'is_string')) : [],
             false,
             ($document['client_id_metadata_document_supported'] ?? null) === true,
+            self::scopes($resourceMetadata['scopes_supported'] ?? []),
         );
     }
 
