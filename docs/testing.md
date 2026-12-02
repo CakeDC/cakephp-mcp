@@ -17,7 +17,7 @@ class ArticleToolsTest extends TestCase
 {
     use McpTestTrait;
 
-    protected array $fixtures = ['app.Articles', 'app.Users'];
+    protected $fixtures = ['app.Articles', 'app.Users'];
 
     public function testEditorsCreateDrafts(): void
     {
@@ -96,6 +96,14 @@ The trait does not go through your HTTP authentication, so it does not check
 tokens or `Mcp.identity.required`. Cover that with an integration test of the
 endpoint (`IntegrationTestTrait`, a `POST` to `/mcp` with your
 `Authorization` header). Both traits can be used in the same test case.
+
+CakePHP 4 keeps the routes between two applications built in one test. The
+trait starts each call without them, but `get()` and `post()` do not. Names in
+`config/routes.php` are no problem, because CakePHP loads that file only when
+there are no routes. If your own `Application::routes()` or one of your plugins
+names a route, though, the second request of a test, or the first one after an
+MCP call, fails with `DuplicateNamedRouteException`. Call
+`Router::resetRoutes()` before it.
 
 ## Calls and results
 

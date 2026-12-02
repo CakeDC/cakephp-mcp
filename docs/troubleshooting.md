@@ -27,7 +27,7 @@ lists the tools the server offers, and its `Authorizer` line says when
 
 The `Host` of the request is not allowed. By default the host of
 `App.fullBaseUrl` and localhost are, but only when `App.fullBaseUrl` is set
-explicitly: the Cake 5 skeleton derives it from the request `Host` when it is
+explicitly: the CakePHP 4 skeleton derives it from the request `Host` when it is
 not set, and then every host is accepted. Set `Mcp.http.allowedHosts` yourself
 (required for servers with `identity.required` set to `false`):
 
@@ -45,10 +45,6 @@ file, fewer items), or raise the limit:
 ```php
 Configure::write('Mcp.http.maxBodyBytes', 8 * 1024 * 1024);
 ```
-
-Before 2.0.0 (in the 2.x betas) the `oauth` and `external` modes answered the
-same request with a `400` Bearer `invalid_request` challenge, which clients
-read as a token problem.
 
 ## 400 "header is not valid UTF-8"
 
@@ -133,8 +129,8 @@ never an HTML page, even in debug mode. The full error is in your log under the
 PHP sets the status to `401` whenever a `WWW-Authenticate` header is sent,
 unless the status is set again afterwards, and Cake's `ResponseEmitter` sends
 the status line before the headers. So a `403 insufficient_scope` with its
-Bearer challenge used to reach clients as `401`, and clients asked people to
-sign in again instead of asking for more scopes. Since 2.1.0 the MCP endpoint
+Bearer challenge would reach clients as `401`, and clients would ask people to
+sign in again instead of asking for more scopes. The MCP endpoint therefore
 sets the status once more right before PHP sends the headers
 (`header_register_callback()`). PHP allows one such callback per request, so
 the endpoint replaces one your application registered earlier in the same

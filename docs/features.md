@@ -62,8 +62,7 @@ app-only tools: [MCP Apps](apps.md).
   `PromptAuthorizerInterface`, `RbacToolAuthorizer` rules for `Resources` and
   `Prompts`): [Resources and prompts](authorization.md#resources-and-prompts).
 - An audit log of calls, refusals included: [Audit log](configuration.md#audit-log).
-- Rate limiting, allowed hosts and origins, a body size limit:
-  [Rate limiting](configuration.md#rate-limiting), [Configuration](configuration.md).
+- Allowed hosts and origins, a body size limit: [Configuration](configuration.md#keys).
 - `bin/cake mcp check`, which reviews the whole setup without network calls:
   [Troubleshooting](troubleshooting.md).
 

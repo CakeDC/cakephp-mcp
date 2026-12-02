@@ -17,7 +17,7 @@ step.
 The server then tells clients it serves apps. Clients that do not render apps
 ignore it and keep using your tools as before. If `Mcp.server.configure`
 already enables the extension (`$builder->enableExtension(new McpApps())`, as
-a 2.1 application could), that keeps working, with or without this setting.
+a 1.1 application could), that keeps working, with or without this setting.
 Leaving app-only tools out of `tools/list` for clients that do not render apps
 happens only with `Mcp.apps.enabled` on.
 

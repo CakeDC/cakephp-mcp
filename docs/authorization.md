@@ -70,7 +70,7 @@ caller cannot.
 ## Resources and prompts
 
 An authorizer that only implements `ToolAuthorizerInterface` leaves resources
-and prompts open: any identified caller can list, read and get them, as in 2.1.
+and prompts open: any identified caller can list, read and get them, as in 1.1.
 To decide who reads which resource and gets which prompt, implement one or both
 of these interfaces in the same class:
 
@@ -198,7 +198,7 @@ controller `Resources`, action `X` (the URI read, or the template's URI when
 templates are listed or completed), and prompt `X` as controller `Prompts`,
 action `X`. It does so only when at least one rule names plugin `CakeDC/Mcp`
 and controller `Resources` (or `Prompts`), exactly or in a list. With no such
-rule, every resource (or prompt) stays open, so a 2.1 rule set changes nothing,
+rule, every resource (or prompt) stays open, so a 1.1 rule set changes nothing,
 and neither does a rule for a controller of your own that is also called
 `Resources`.
 

@@ -30,10 +30,10 @@ on your users table:
 public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
 {
     $service = new AuthenticationService();
+    $service->loadIdentifier('Authentication.Token', ['tokenField' => 'api_token']);
     $service->loadAuthenticator('Authentication.Token', [
         'header' => 'Authorization',
         'tokenPrefix' => 'Bearer',
-        'identifier' => ['Authentication.Token' => ['tokenField' => 'api_token']],
     ]);
 
     return $service;
@@ -43,14 +43,12 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
 For tokens that are not a column on one table, use a callback identifier:
 
 ```php
+$service->loadIdentifier('Authentication.Callback', [
+    'callback' => fn (array $data): ?ArrayObject => $this->tokens->identityFor($data['token'] ?? null),
+]);
 $service->loadAuthenticator('Authentication.Token', [
     'header' => 'Authorization',
     'tokenPrefix' => 'Bearer',
-    'identifier' => [
-        'Authentication.Callback' => [
-            'callback' => fn (array $data): ?ArrayObject => $this->tokens->identityFor($data['token'] ?? null),
-        ],
-    ],
 ]);
 ```
 
@@ -136,9 +134,9 @@ in the `identity` attribute, so the plugin reads it unchanged. Two defaults of
    `Auth.Authenticators.Token` (`'header' => 'Authorization'`,
    `'queryParam' => null`, `'tokenPrefix' => 'Bearer'`).
 
-The key names above come from `cakedc/users` and `cakedc/auth` as installed in
-a local project; check them against the versions you use. To restrict tools by
-role, see [Authorization](authorization.md).
+The key names above are those of `cakedc/users` 11 with `cakedc/auth` 7; check
+them against the versions you use. To restrict tools by role, see
+[Authorization](authorization.md).
 
 ## OAuth
 

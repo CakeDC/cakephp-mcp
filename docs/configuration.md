@@ -79,7 +79,7 @@ client) have no defaults of their own; they are described below.
 - `schema.normalize`: `true` simplifies the optional parameters in `tools/list`. Default `false`. The SDK describes `?string $from = null` as `"type": ["null", "string"]` with `"default": null`, and some hosts (Gemini-based ones, for example) reject type arrays. When it is on, an optional parameter whose default is `null` loses `"null"` from its `type` and its `enum`, and that `default` is dropped. The same goes for the properties of nested objects and of array items, with their own `required`. Required parameters and nullable ones with another default do not change. Only the advertised list changes: arguments are still validated against the original schema, so a client that sends `null` keeps working. See [Input schemas](tools.md#input-schemas).
 - `session.cache`: name of the cache config that stores handshake-era sessions.
 - `session.ttl`: session lifetime in seconds.
-- `http.allowedHosts`: hosts accepted in the `Host` header (DNS-rebinding protection). `null` means the host of `App.fullBaseUrl` plus `localhost`, `127.0.0.1` and `[::1]`, which only protects when `App.fullBaseUrl` is set explicitly (the Cake 5 skeleton derives it from the request `Host` otherwise, and then every host is accepted). A list replaces that. Set it explicitly in production; it is required for servers with `identity.required` set to `false`.
+- `http.allowedHosts`: hosts accepted in the `Host` header (DNS-rebinding protection). `null` means the host of `App.fullBaseUrl` plus `localhost`, `127.0.0.1` and `[::1]`, which only protects when `App.fullBaseUrl` is set explicitly (the CakePHP 4 skeleton derives it from the request `Host` otherwise, and then every host is accepted). A list replaces that. Set it explicitly in production; it is required for servers with `identity.required` set to `false`.
 - `http.allowedOrigins`: origins accepted for browser clients, also used for CORS. Empty by default.
 - `http.maxBodyBytes`: the largest request body the endpoint reads, in bytes. Default `4194304` (4 MiB, the SDK's own limit). It is passed to the SDK transport and to its `AuthorizationMiddleware`, and a larger POST is answered with `413` and a JSON-RPC error (code `-32600`, `data.maxBodyBytes`) that names the limit, before authentication. Raise it when your tools take large arguments, such as base64 uploads. A value that is not a positive integer makes the endpoint answer `500 Internal error`.
 - `identity.required`: answer 401 when the request has no identity.
@@ -104,7 +104,7 @@ setting that is wrong (read the `mcp` log scope, or run `bin/cake mcp check`).
 Tools stay unreachable until it is fixed; a typo in a security setting never
 opens anything.
 
-- `auth.mode`: `host` (default, the 2.0 behaviour: your authentication puts the identity in the request), `oauth` (tokens of `cakedc/cakephp-oauth-server` in the same application) or `external` (JWT access tokens of a third-party authorization server).
+- `auth.mode`: `host` (default, the only mode of 1.1: your authentication puts the identity in the request), `oauth` (tokens of `cakedc/cakephp-oauth-server` in the same application) or `external` (JWT access tokens of a third-party authorization server).
 - `auth.resource`: the canonical URL of the MCP endpoint, which is the audience of its tokens. `null` derives it from `App.fullBaseUrl`, `App.base` and `Mcp.route`; on a subdirectory install set `App.base` or this key, because a base path Cake detects by itself (`App.base` `false`) is not seen. Set it when the application sits behind a proxy. Only `https` is accepted (plain `http` only for localhost), without fragment or credentials. Not used in `host` mode.
 - `auth.resourceName`: optional name shown in the protected resource metadata.
 - `auth.resourceDocumentation`: optional documentation URL shown in the protected resource metadata.
@@ -169,7 +169,7 @@ discovery when `discovery.scanDirs` has a directory. The authorizer applies to
 every tool, including the ones added here.
 
 A registry set here (`setRegistry()`) can be any
-`Mcp\Capability\RegistryInterface`, as in 2.1. The plugin uses it through that
+`Mcp\Capability\RegistryInterface`, as in 1.1. The plugin uses it through that
 interface: it removes `#[McpWhen]` elements from it, links `#[McpApp]` tools in
 it, runs the tool catalog on it and asks it, for the audit, whether a tool
 exists. With the tool catalog on, request handlers, a reference
@@ -462,49 +462,6 @@ messages (and the `mcp_audit` lines of the [audit log](#audit-log)) reach only
 the engines that list those scopes. An engine with no `scopes` key at all (or
 `'scopes' => []` or `null`) takes every scope.
 
-## Rate limiting
-
-The plugin does not limit how often a client calls the endpoint. CakePHP 5.3
-and newer have `RateLimitMiddleware`: add it to your application's middleware
-queue, after `ErrorHandlerMiddleware` (it throws a
-`TooManyRequestsException`, which the error handler turns into a `429` with
-`Retry-After`), and keep it to the MCP route with `skipCheck`:
-
-```php
-use Cake\Http\Middleware\RateLimitMiddleware;
-use CakeDC\Mcp\McpConfig;
-use Psr\Http\Message\ServerRequestInterface;
-
-$middlewareQueue->add(new RateLimitMiddleware([
-    'identifier' => RateLimitMiddleware::IDENTIFIER_TOKEN,
-    'limit' => 60,
-    'window' => 60,
-    'cache' => 'rate_limit',
-    'skipCheck' => fn(ServerRequestInterface $request): bool => !McpConfig::isEndpoint($request),
-]));
-```
-
-Who the limit counts:
-
-- In `oauth` and `external` modes the plugin checks the access token inside
-  the endpoint, so the middleware cannot see the user: count per token
-  (`IDENTIFIER_TOKEN`, a hash of the `Authorization` header). An access token
-  changes at every refresh, so the limit applies per token lifetime, not per
-  person.
-- In `host` mode your authentication sets the identity: add the middleware
-  after `AuthenticationMiddleware` and count per user (`IDENTIFIER_USER`).
-- A second instance with `IDENTIFIER_IP` and a higher limit, before
-  authentication, slows down floods of requests without a token.
-
-`McpConfig::isEndpoint()` matches the MCP route and its protected resource
-metadata route, reading the path as the router does (`/%6Dcp` is `/mcp`).
-Once routing has run it asks the router: a route of your application wins
-over a server's pattern, and a route you connect yourself to the plugin's
-controller counts. Use a cache shared by every PHP worker (Redis, for example):
-with a per-process cache every worker counts on its own. A request refused
-with `429` never reaches the endpoint, so the [audit log](#audit-log) does not
-record it.
-
 ## Audit log
 
 `Mcp.audit` records who called what: every audited call, allowed, denied or
@@ -624,14 +581,12 @@ EventManager::instance()->on('Mcp.audit', function (EventInterface $event): void
 ### Storing records in the database
 
 Cake has no log engine that writes to a table, so store the records from the
-event. A migration for the table (`Migrations\BaseMigration` is the base class
-of cakephp/migrations 5.x and 4.5+; older 4.x versions use
-`Migrations\AbstractMigration`):
+event. A migration for the table:
 
 ```php
-use Migrations\BaseMigration;
+use Migrations\AbstractMigration;
 
-class CreateMcpAuditLogs extends BaseMigration
+class CreateMcpAuditLogs extends AbstractMigration
 {
     public function change(): void
     {

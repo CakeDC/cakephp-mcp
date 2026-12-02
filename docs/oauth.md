@@ -37,7 +37,7 @@ described in [Writing tools](tools.md).
 
 | Mode | Use it when | Who signs people in | Identity tools see |
 | --- | --- | --- | --- |
-| `host` (default) | Clients send a token your own authentication understands (2.0 behaviour). | Nobody: you issue the tokens. | What your `cakephp/authentication` setup put in the request. |
+| `host` (default) | Clients send a token your own authentication understands (the only mode of 1.1). | Nobody: you issue the tokens. | What your `cakephp/authentication` setup put in the request. |
 | `oauth` | The application has its own login and you want MCP clients to use it. | `cakedc/cakephp-oauth-server` in the same application: your login page, a consent page and a page where people see and revoke connections. | The application identity of the token owner, so RBAC rules keep working. |
 | `external` | People already sign in at Auth0, Keycloak, Microsoft Entra ID, WorkOS or any other RFC 8414 or OpenID Connect issuer that issues JWT access tokens. | The external provider. | A small `ArrayObject` built from the token claims, or whatever `Mcp.auth.identity` returns. |
 
@@ -50,11 +50,13 @@ runs an MCP call.
 
 ### 1. Install the oauth plugin
 
-`oauth` mode needs CakePHP 5.1.10 or newer and `cakephp/authentication` 3.3.6
-or newer, the floors of the oauth plugin.
+`oauth` mode needs CakePHP 4.5.12 or 4.6.5 or newer and
+`cakephp/authentication` 2.11.1 or newer, the floors of the oauth plugin. Its
+1.x line is the one for CakePHP 4: require `^1.1`, because 1.0 was for
+CakePHP 5.
 
 ```bash
-composer require cakedc/cakephp-oauth-server
+composer require cakedc/cakephp-oauth-server:^1.1
 ```
 
 It brings the framework independent core, `cakedc/oauth-server`, along.
@@ -73,7 +75,7 @@ bin/cake migrations migrate -p CakeDC/OAuthServer
 
 If all your migrations live in `config/Migrations/`, copy the plugin's files
 there instead, as the
-[oauth plugin installation notes](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/installation.md#migrations)
+[oauth plugin installation notes](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake4/docs/installation.md#migrations)
 describe. Do not run both.
 
 ### 2. Declare the MCP endpoint as a resource
@@ -225,7 +227,7 @@ expected: this plugin validates the MCP tokens itself.
 | Authorizer | The configured authorizer. With `RbacToolAuthorizer` it warns when there are no rules, or no rule for plugin `CakeDC/Mcp` and controller `Tools` (wildcards count), because then no one can call a tool, and when a rule for plugin `CakeDC/Mcp` names a controller the plugin does not have (`Resource` for `Resources`, say), which decides nothing. It also says whether resources and prompts are covered: by an authorizer that implements `ResourceAuthorizerInterface` or `PromptAuthorizerInterface`, and for `RbacToolAuthorizer` only with rules for controller `Resources` or `Prompts` (see [Authorization](authorization.md#resources-and-prompts)). |
 | Tool scopes | In `oauth` and `external` modes, warns about registered tools (catalogued and app-only ones included, `find_tools` and `call_tools` left out) that need no scope (no line in `Mcp.auth.scopes.tools`, and no `default` or `tools/call` scope), which any valid token may call, and about names in `Mcp.auth.scopes.tools` that are not tools. In host mode it warns when `auth.scopes` is set, since host mode checks no scopes. |
 | Cache hints | The `Mcp.server.cache` hints: says when `tools/list` is sent private because the authorizer can give users different tools or MCP Apps is on, and warns when `resources/read` is public (an authorizer that decides who reads which resource makes it private, and the line says so). |
-| Logging | That a Log engine takes the errors of the `mcp` scope. Without one, a failing tool only answers "Error while executing tool" and its error is lost (the `debug` and `error` engines of the skeleton have `'scopes' => null`). See [Logging](configuration.md#logging). |
+| Logging | That a Log engine takes the errors of the `mcp` scope. Without one, a failing tool only answers "Error while executing tool" and its error is lost (the `debug` and `error` engines of the skeleton have `'scopes' => false`). See [Logging](configuration.md#logging). |
 | Audit | When the [audit log](configuration.md#audit-log) is on, that a Log engine takes its lines. |
 | Servers | With several servers, after the lines of each one (also with `--server`): fails when two share a route (also two patterns of the same shape, `/mcp/{tenant}` and `/mcp/{partner}`), when a fixed route fits another server's pattern (the router sends that value to the fixed one), or when two share a resource or an external audience, and warns when a scan directory of one holds another's. A `Server <name>` line fails for an entry of `Mcp.servers` that is not served because of a mistake. |
 | Clients | The MCP clients of `Mcp.clients`: each config valid, and for user mode and `client_credentials` the connect and callback routes and the token store's tables and columns. It says which registration each user mode client uses (configured client id, metadata document, dynamic registration), shows `Mcp.client.proxy` without its password and a token callable without calling it, and warns for each client with `allowPrivateNetwork`. |
@@ -310,7 +312,7 @@ authorization server can fetch the client's `client.json` without a session
 (see [Calling other MCP servers](mcp-client.md)). The plugin decides access
 itself. The oauth
 plugin adds the rule for its own endpoints, see its
-[cakedc/users page](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/cakedc-users.md).
+[cakedc/users page](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake4/docs/cakedc-users.md).
 
 **The Token authenticator.** With `cakedc/users` loaded, the oauth plugin
 registers its Token authenticator itself (`Auth.Authenticators.OAuthServerToken`)
@@ -343,8 +345,7 @@ resource decides whether MCP calls get through:
   ```
 
 - **Your API and the MCP endpoint are both resources.** List both in
-  `OAuthServer.users.resource` (cakedc/cakephp-oauth-server 1.0.0 or newer). The
-  authenticator then checks each request against the resource whose token
+  `OAuthServer.users.resource`. The authenticator then checks each request against the resource whose token
   paths (`OAuthServer.tokenPaths`, by default the path of each resource) cover
   it, so MCP tokens are validated on `/mcp` for the MCP resource and API tokens
   below `/api`. Set `resourceMetadataUrl` as above so a refused MCP token names
@@ -674,7 +675,7 @@ tokens, which are enabled by default in `OAuthServer.personalTokens`, so
 this works unless you disabled them) next to `IntegrationTestTrait`. Its tokens
 live in the oauth plugin's tables, so the test database needs that plugin's
 migrations: see
-[The test database](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/testing.md#the-test-database).
+[The test database](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake4/docs/testing.md#the-test-database).
 Send the
 request the way an MCP client of the 2026-07-28 revision does, without a
 session: the protocol version in `params._meta` and in the

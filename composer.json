@@ -1,6 +1,6 @@
 {
     "name": "cakedc/cakephp-mcp",
-    "description": "Model Context Protocol (MCP) server for CakePHP: expose tools, resources and prompts to Claude and other MCP clients over HTTP or stdio",
+    "description": "Model Context Protocol (MCP) server for CakePHP 4: expose tools, resources and prompts to Claude and other MCP clients over HTTP or stdio",
     "type": "cakephp-plugin",
     "license": "MIT",
     "keywords": ["cakephp", "mcp", "model context protocol", "ai", "claude", "llm"],

@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.2.0
+
+The CakePHP 4 release of 2.2.1, with everything 2.2 has on CakePHP 5. Require `^1.2`.
+
+- OAuth 2.1 is back: `Mcp.auth.mode` takes `oauth` (sign-in with your own login, through `cakedc/cakephp-oauth-server` ^1.1) and `external` (access tokens of Auth0, Keycloak, Microsoft Entra ID, WorkOS...), with the protected resource metadata, scopes per method and per tool, `403 insufficient_scope` and `McpTestTrait::assertMcpInsufficientScope()`. `host` is still the default. See `docs/oauth.md`.
+- What is new in 2.2, listed under 2.2.0 below: several servers, routes with parameters, the tool catalog, MCP Apps, `#[McpWhen]`, cache hints, authorization of resources and prompts, the MCP client with its user mode and its tables, the bake commands, and the new checks and test assertions.
+- Not in this line: the rate limiting example, because CakePHP 4 has no `RateLimitMiddleware`.
+- Fix: `McpTestTrait` failed with `DuplicateNamedRouteException` on the second call of a test when the application, or one of its plugins, names a route in `routes()`. Each call now starts without the routes of the one before, and your URL filters stay.
+- Two first sign-ins of one user at the same time (MCP client, user mode) both succeed on SQLite, MySQL and PostgreSQL: CakePHP 4 raises a `PDOException` for the duplicate key, and the store retries on it.
+
+New minimum versions, the oldest without a known security advisory:
+
+- CakePHP 4.5.12 or 4.6.5: CVE-2026-48820 (`View::element()` paths), CVE-2026-77634 (header injection in `SmtpTransport`) and CVE-2026-79752 (SQL injection in `FunctionsBuilder`).
+- `cakephp/authentication` 2.11.1 for `oauth` mode, which the oauth plugin requires: CVE-2026-55590 (open redirect). Update it in `host` mode too.
+- PHP stays at 8.2 and 8.3, the versions `laminas/laminas-diactoros` 2.x and CakePHP 4 share.
+
+What a 1.1 application can notice, without changing its config or code:
+
+- `Mcp.auth` is checked key by key: an unknown key or a wrong type, which 1.1 ignored, makes the endpoint answer `500 Internal error` and `mcp check` fail with its name. An `Mcp.auth.mode` that does not exist does the same, instead of stopping the whole application at bootstrap.
+- The plugin also connects `/.well-known/oauth-protected-resource` plus `Mcp.route`, which answers 404 in `host` mode. `McpConfig::isEndpoint()` is true for that path too, and `McpConfig::rbacPermissions()` returns a rule that covers both controllers (`Mcp` and `ProtectedResource`). A rule you wrote by hand for `Mcp::handle` is enough in `host` mode.
+- `McpConfig::assertHostAuthMode()` is gone: there is nothing to refuse.
+- The tool registry is loaded when the server is built, before the caller is authenticated. A loader added in `Mcp.server.configure` that registers tools depending on who calls now sees no identity; decide per caller in an authorizer instead. (1.1 already did this with the audit log on.)
+- `initialize` and `server/discover` announce exactly what the server has: a server with only tools no longer announces `prompts` or `resources`. With an event bus set in `Mcp.server.configure`, `tools.listChanged` is no longer announced.
+- `McpTestTrait::mcpCallTool()` sends a progress token (`_meta.progressToken`) and a `logging/setLevel` of `debug` before the call, so a tool's notifications can be checked (see `docs/testing.md`).
+- A cache policy set in `Mcp.server.configure` is sent private on `tools/list` when the authorizer is not `AllowAllToolAuthorizer`, even when it says `CacheScope::Public`: the list depends on who asks.
+- With a registry set in `Mcp.server.configure`, the audit log asks that registry whether a tool exists: a call to a tool it does not have is recorded as `invalid`, where 1.1 could record `denied`.
+- `McpConfig::isEndpoint()` reads the path as the router does, so `/%6Dcp` is the `/mcp` endpoint (1.1 answered false and the CSRF check refused it), and once routing has run it follows the route that matched: a route the application connects itself to the plugin's controller is an endpoint.
+- A call whose authorizer throws while the audit records it is still recorded (with the outcome its error gives); 1.1 dropped that record.
+- `bin/cake mcp check` has new lines, and can fail where 1.1 passed: when `Mcp.discovery.scanDirs` is set and `symfony/finder` is missing, on a tool whose `_meta.ui.resourceUri` points to a resource that is not registered as an app resource (with its MIME type), on such a tool when the MCP Apps extension is not enabled, and on a key under `Mcp.clients` that is not a client setting. Its `Authorizer` line warns about an Rbac rule for plugin `CakeDC/Mcp` with a controller the plugin does not have.
+
+## 1.1.0 (2026-11-19)
+
+Port of 2.1.1 to CakePHP 4.5+, replacing the 1.x prototype. Require `^1.1`: version 1.0.0 on Packagist is the
+CakePHP 5 code of 2.0.0, tagged by mistake.
+
+- Everything in 2.1.1 except OAuth 2.1: the endpoint for both protocol eras, stdio, tool discovery with constructor injection, `CurrentIdentity`, per-tool authorization and `RbacToolAuthorizer`, the audit log, `bin/cake mcp check`, `bin/cake mcp inspector`, `McpTestTrait` and `ToolError::invalid()`.
+- Only `host` mode: the identity set by your authentication (`cakephp/authentication` 2.x) becomes the SDK access token. Any other `Mcp.auth.mode` (`oauth` and `external` are 2.x only) stops the application at bootstrap with the reason.
+- Not ported: the protected resource metadata route and its `401` challenge, the scope policy (`Mcp.auth.scopes`, `403 insufficient_scope`), `McpTestTrait::assertMcpInsufficientScope()` and the rate limiting example (CakePHP 4 has no `RateLimitMiddleware`). `mcpActingAs()` still takes scopes and claims, which never refuse a call.
+- The SDK gets the PSR-17 factories of `laminas/laminas-diactoros`, which CakePHP 4 already requires.
+- `bin/cake mcp check` follows the CakePHP 4 log scopes: the skeleton's `debug` and `error` engines have `'scopes' => false` and take only messages without a scope.
+- Requires `mcp/sdk` ^0.9 and `psr/log` ^2.0 or ^3.0.
+- Tests on PHPUnit 9; phpcs and PHPStan level 8; the official MCP conformance suite passes for both protocol revisions.
+- PHP 8.2 and 8.3: CakePHP 4 needs `laminas/laminas-diactoros` 2.x, which does not install on PHP 8.4.
+
+The entries below are the history of the 2.x line (CakePHP 5). Everything in them is also in 1.2.0, except the rate limiting example.
+
 ## 2.2.0 (2026-11-23)
 
 Behaviour changes a 2.1 application can notice, without changing its config or code:
