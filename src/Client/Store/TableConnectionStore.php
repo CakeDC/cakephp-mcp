@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace CakeDC\Mcp\Client\Store;
 
-use Cake\Database\Exception\QueryException;
 use Cake\Datasource\EntityInterface;
 use Cake\I18n\FrozenTime as DateTime;
 use Cake\ORM\Locator\LocatorAwareTrait;
@@ -11,6 +10,7 @@ use Cake\ORM\Table;
 use Cake\Utility\Security;
 use CakeDC\Mcp\Client\ClientConfig;
 use InvalidArgumentException;
+use PDOException;
 use Throwable;
 
 /**
@@ -248,8 +248,9 @@ class TableConnectionStore implements ConnectionStoreInterface
 
                 return;
             } catch (Throwable $e) {
-                // The ORM declares no exception here; the driver's QueryException is what the index raises.
-                if (!$e instanceof QueryException || $row instanceof EntityInterface || $attempt > 0) {
+                // The ORM declares no exception here; CakePHP 4 lets through the driver's PDOException, which is what
+                // the index raises.
+                if (!$e instanceof PDOException || $row instanceof EntityInterface || $attempt > 0) {
                     throw $e;
                 }
             }
