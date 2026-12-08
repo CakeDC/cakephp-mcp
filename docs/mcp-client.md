@@ -236,7 +236,13 @@ offer `connectUrl()` again.
    7591) as a public client, and keeps the registration for every user. The
    registration names the scopes it will ask for and every other one the server
    lists in its metadata (`scope`), because some authorization servers never
-   give a client more than it registered with, and an
+   give a client more than it registered with. If the server refuses that
+   list (one scope it does not know makes some servers refuse it all), the
+   application registers again with the scopes the sign-in asks for only. A
+   scope step-up (see [When the server asks for more scope](#when-the-server-asks-for-more-scope))
+   registers again too, with the
+   scopes it asks for: the server may have added one since. Connections made
+   before keep their client. The registration also sends an
    `application_type`: `web`, or `native` when the callback is on this machine
    (`localhost`), as the MCP specification asks for OpenID Connect servers. The callback URL it registers is built from
    `App.fullBaseUrl`, which by default comes from the `Host` header of the

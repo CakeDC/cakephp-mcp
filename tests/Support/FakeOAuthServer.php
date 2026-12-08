@@ -74,6 +74,13 @@ final class FakeOAuthServer
      */
     public bool $omitScope = false;
 
+    /**
+     * When set, a registration that names any other scope is refused as a whole, as cakedc/oauth-server does.
+     *
+     * @var list<string>|null
+     */
+    public ?array $registrableScopes = null;
+
     private int $issued = 0;
 
     public function __construct()
@@ -99,7 +106,12 @@ final class FakeOAuthServer
         ]);
         $this->authorizationServer();
         $this->guarded->on('POST', self::ISSUER . '/register', function (HttpRequest $request): HttpResponse {
-            $this->registrations[] = (array)json_decode((string)$request->body, true);
+            $sent = (array)json_decode((string)$request->body, true);
+            $this->registrations[] = $sent;
+            $unknown = array_diff(explode(' ', (string)($sent['scope'] ?? '')), [''], $this->registrableScopes ?? []);
+            if ($this->registrableScopes !== null && $unknown !== []) {
+                return self::json(400, ['error' => 'invalid_client_metadata']);
+            }
 
             return self::json(201, ['client_id' => 'dyn-client-' . count($this->registrations)]);
         });

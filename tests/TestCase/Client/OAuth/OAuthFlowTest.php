@@ -11,6 +11,7 @@ use CakeDC\Mcp\Client\Exception\ClientException;
 use CakeDC\Mcp\Client\OAuth\OAuthException;
 use CakeDC\Mcp\Client\OAuth\OAuthFlow;
 use CakeDC\Mcp\Client\OAuth\PendingAuthorization;
+use CakeDC\Mcp\Client\Store\StoredConnection;
 use CakeDC\Mcp\Client\Store\TableConnectionStore;
 use CakeDC\Mcp\Test\Support\FakeOAuthServer;
 use Throwable;
@@ -111,6 +112,34 @@ class OAuthFlowTest extends TestCase
         $this->assertSame('read', $query['scope'] ?? null);
         // Without offline_access, which a step-up never adds.
         $this->assertSame('read write', $this->server->registrations[0]['scope'] ?? null);
+    }
+
+    public function testAStepUpSignInRegistersAgainWithTheScopeTheServerAskedFor(): void
+    {
+        Configure::write('Mcp.clients.linear.scopes', ['read']);
+        $this->flow()->start('7', self::CALLBACK, '/');
+        $this->store->save((new StoredConnection(
+            client: 'linear',
+            userId: '7',
+            accessToken: 'at-old',
+            refreshToken: null,
+            expiresAt: null,
+            scope: 'read',
+            issuer: FakeOAuthServer::ISSUER,
+            tokenUrl: FakeOAuthServer::ISSUER . '/token',
+            revocationUrl: null,
+            clientId: 'dyn-client-1',
+            clientSecret: null,
+            authMethod: 'none',
+            resource: FakeOAuthServer::MCP,
+        ))->withStepUp(['admin']));
+
+        [, $url] = $this->flow()->start('7', self::CALLBACK, '/');
+
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+        $this->assertSame('dyn-client-2', $query['client_id'] ?? null);
+        $this->assertSame('read admin', $query['scope'] ?? null);
+        $this->assertSame('read admin write', $this->server->registrations[1]['scope'] ?? null);
     }
 
     public function testPendingSurvivesTheSession(): void
