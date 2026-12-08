@@ -44,12 +44,10 @@ final class OAuthFlow
     public function start(string $userId, string $redirectUri, string $returnTo): array
     {
         $server = $this->discovery->discover();
-        $registration = $this->registrar->clientFor($server, $redirectUri);
         // Scope step-up: what the user already had, and what the server asked for with insufficient_scope.
-        $scopes = array_values(array_unique([
-            ...$server->scopes,
-            ...($this->store->get($this->config->name, $userId)?->stepUpScopes() ?? []),
-        ]));
+        $stepUp = $this->store->get($this->config->name, $userId)?->stepUpScopes() ?? [];
+        $registration = $this->registrar->clientFor($server, $redirectUri, $stepUp);
+        $scopes = array_values(array_unique([...$server->scopes, ...$stepUp]));
         $verifier = self::base64Url(random_bytes(32));
         $pending = new PendingAuthorization(
             $this->config->name,

@@ -279,4 +279,88 @@ class RegistrarTest extends TestCase
 
         $this->registrar()->clientFor(self::authServer(null), self::CALLBACK);
     }
+
+    /**
+     * @param list<string> $scopes What the sign-in asks for.
+     * @param list<string> $resourceScopes The MCP server's scopes_supported.
+     */
+    private static function scopedServer(array $scopes, array $resourceScopes): AuthServer
+    {
+        return new AuthServer(
+            issuer: FakeOAuthServer::ISSUER,
+            authorizationUrl: FakeOAuthServer::ISSUER . '/authorize',
+            tokenUrl: FakeOAuthServer::ISSUER . '/token',
+            registrationUrl: FakeOAuthServer::ISSUER . '/register',
+            revocationUrl: null,
+            scopes: $scopes,
+            resource: FakeOAuthServer::MCP,
+            issParameter: false,
+            authMethods: [],
+            trusted: false,
+            resourceScopes: $resourceScopes,
+        );
+    }
+
+    public function testARefusedRegistrationIsSentAgainWithTheScopesOfTheSignIn(): void
+    {
+        // The authorization server does not know a scope the MCP server lists, and refuses the whole registration.
+        $this->server->registrableScopes = ['read'];
+
+        $registration = $this->registrar()->clientFor(self::scopedServer(['read'], ['read', 'admin']), self::CALLBACK);
+
+        $this->assertSame('dyn-client-2', $registration->clientId);
+        $this->assertSame(['read admin', 'read'], array_column($this->server->registrations, 'scope'));
+        $this->assertEquals($registration, $this->store->registration('linear', FakeOAuthServer::ISSUER));
+    }
+
+    public function testARegistrationRefusedWithTheScopesOfTheSignInFails(): void
+    {
+        $this->server->registrableScopes = ['other'];
+
+        try {
+            $this->registrar()->clientFor(self::scopedServer(['read'], ['read', 'admin']), self::CALLBACK);
+            $this->fail('The application was registered.');
+        } catch (OAuthException $e) {
+            $this->assertStringContainsString('refused to register the application', $e->getMessage());
+        }
+        $this->assertSame(['read admin', 'read'], array_column($this->server->registrations, 'scope'));
+        $this->assertNull($this->store->registration('linear', FakeOAuthServer::ISSUER));
+    }
+
+    public function testARefusedRegistrationIsNotSentAgainWhenItNamedOnlyTheScopesOfTheSignIn(): void
+    {
+        $this->server->registrableScopes = ['other'];
+
+        try {
+            $this->registrar()->clientFor(self::scopedServer(['read'], ['read']), self::CALLBACK);
+            $this->fail('The application was registered.');
+        } catch (OAuthException) {
+        }
+        $this->assertCount(1, $this->server->registrations);
+    }
+
+    public function testAStepUpRegistersAgainWithTheScopesItAsksFor(): void
+    {
+        // Registered before the MCP server had `admin` (or by 2.2.0, with the sign-in scopes only).
+        $server = self::scopedServer(['read'], ['read']);
+        $this->registrar()->clientFor($server, self::CALLBACK);
+
+        $stepUp = $this->registrar()->clientFor($server, self::CALLBACK, ['read', 'admin']);
+        $next = $this->registrar()->clientFor($server, self::CALLBACK);
+
+        $this->assertSame('dyn-client-2', $stepUp->clientId);
+        $this->assertSame(['read', 'read admin'], array_column($this->server->registrations, 'scope'));
+        $this->assertEquals($stepUp, $next, 'later sign-ins use the new registration');
+        $this->assertCount(2, $this->server->registrations);
+    }
+
+    public function testAStepUpWithAConfiguredClientIdRegistersNothing(): void
+    {
+        Configure::write('Mcp.clients.linear.clientId', 'configured-client');
+
+        $registration = $this->registrar()->clientFor(self::scopedServer(['read'], ['read']), self::CALLBACK, ['admin']);
+
+        $this->assertSame('configured-client', $registration->clientId);
+        $this->assertSame([], $this->server->registrations);
+    }
 }

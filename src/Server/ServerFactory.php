@@ -171,9 +171,11 @@ final class ServerFactory
     /**
      * @param bool $trusted Skip per-tool authorization.
      * @param \Psr\Log\LoggerInterface $logger What the SDK logs.
+     * @param \Mcp\Capability\RegistryInterface|null $built Set to the registry of this build.
+     * @param-out \Mcp\Capability\RegistryInterface $built
      * @return \Mcp\Server
      */
-    private function build(bool $trusted, LoggerInterface $logger): Server
+    private function build(bool $trusted, LoggerInterface $logger, ?RegistryInterface &$built = null): Server
     {
         $catalog = (array)McpConfig::get('catalog', $this->server);
         $catalogOn = ($catalog['enabled'] ?? false) === true;
@@ -378,8 +380,21 @@ final class ServerFactory
             }
         }
         $this->lastRegistry = $registry;
+        $built = $registry;
 
         return $server;
+    }
+
+    /**
+     * Builds the server as a trusted client sees it.
+     *
+     * @return \Mcp\Capability\RegistryInterface The registry of that build.
+     */
+    private function trustedRegistry(): RegistryInterface
+    {
+        $this->build(true, $this->quietLogger(), $registry);
+
+        return $registry;
     }
 
     /**
@@ -706,10 +721,10 @@ final class ServerFactory
      */
     public function registeredToolDefinitions(): array
     {
-        $this->build(true, $this->quietLogger());
+        $registry = $this->trustedRegistry();
         $normalize = McpConfig::get('schema.normalize', $this->server) === true;
         $tools = [];
-        foreach ($this->lastRegistry?->getTools()->references ?? [] as $tool) {
+        foreach ($registry->getTools()->references as $tool) {
             $definition = json_decode((string)json_encode($tool), true);
             if (!is_array($definition) || !is_string($definition['name'] ?? null)) {
                 continue;
@@ -731,9 +746,8 @@ final class ServerFactory
      */
     public function registeredResourceDefinitions(): array
     {
-        $this->build(true, $this->quietLogger());
         $resources = [];
-        foreach ($this->lastRegistry?->getResources()->references ?? [] as $resource) {
+        foreach ($this->trustedRegistry()->getResources()->references as $resource) {
             $definition = json_decode((string)json_encode($resource), true);
             if (is_array($definition) && is_string($definition['uri'] ?? null)) {
                 $resources[] = $definition;
@@ -837,12 +851,9 @@ final class ServerFactory
      */
     public function isAppOnlyTool(string $tool): bool
     {
-        if ($this->lastRegistry === null) {
-            $this->build(true, $this->quietLogger());
-        }
-        $registry = $this->lastRegistry;
+        $registry = $this->lastRegistry ?? $this->trustedRegistry();
 
-        return $registry !== null && $registry->hasTool($tool) && AppTools::appOnly($registry->getTool($tool)->tool);
+        return $registry->hasTool($tool) && AppTools::appOnly($registry->getTool($tool)->tool);
     }
 
     /**
