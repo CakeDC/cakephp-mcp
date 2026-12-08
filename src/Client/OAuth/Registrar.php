@@ -7,6 +7,7 @@ use CakeDC\Mcp\Client\ClientConfig;
 use CakeDC\Mcp\Client\Http\DnsHostResolver;
 use CakeDC\Mcp\Client\Http\HostResolverInterface;
 use CakeDC\Mcp\Client\Http\HttpRequest;
+use CakeDC\Mcp\Client\Http\HttpResponse;
 use CakeDC\Mcp\Client\Http\OutboundHttp;
 use CakeDC\Mcp\Client\Store\ConnectionStoreInterface;
 use CakeDC\Mcp\Client\Store\Registration;
@@ -45,10 +46,12 @@ final class Registrar
     /**
      * @param \CakeDC\Mcp\Client\OAuth\AuthServer $server The authorization server.
      * @param string $redirectUri The callback URL.
+     * @param list<string> $stepUpScopes What a step-up sign-in asks for besides the scopes of `$server`: the MCP
+     *   server asked for more with insufficient_scope. Empty for any other sign-in.
      * @return \CakeDC\Mcp\Client\Store\Registration
      * @throws \CakeDC\Mcp\Client\OAuth\OAuthException When there is no way to get a client.
      */
-    public function clientFor(AuthServer $server, string $redirectUri): Registration
+    public function clientFor(AuthServer $server, string $redirectUri, array $stepUpScopes = []): Registration
     {
         $config = $this->config;
         if ($config->clientId !== null) {
@@ -73,7 +76,10 @@ final class Registrar
             );
         }
         $existing = $this->store->registration($config->name, $server->issuer);
-        if ($existing !== null && $existing->redirectUri === $redirectUri) {
+        // A server may hold a client to the scopes it registered with, and the stored registration may not name what
+        // a step-up asks for: a scope the MCP server added since, or any scope beyond the sign-in's for a registration
+        // made by 2.2.0. A step-up registers again; the connections made with the old client keep it.
+        if ($existing !== null && $existing->redirectUri === $redirectUri && $stepUpScopes === []) {
             return $existing;
         }
         if ($server->registrationUrl === null) {
@@ -85,13 +91,14 @@ final class Registrar
             ));
         }
 
-        $response = $this->http->send(new HttpRequest(
-            'POST',
-            $server->registrationUrl,
-            ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
-            (string)json_encode(self::registrationRequest($redirectUri, $server->scopes), JSON_UNESCAPED_SLASHES),
-            (float)$config->timeout,
-        ), false);
+        $signIn = array_values(array_unique([...$server->scopes, ...$stepUpScopes]));
+        $every = array_values(array_unique([...$signIn, ...$server->resourceScopes]));
+        $response = $this->register($server->registrationUrl, $redirectUri, $every);
+        if ($response->status !== 200 && $response->status !== 201 && $every !== $signIn) {
+            // A server that does not know one of the scopes refuses the whole registration: ask for what this
+            // sign-in needs only. A later step-up registers again.
+            $response = $this->register($server->registrationUrl, $redirectUri, $signIn);
+        }
         $answer = $response->json();
         $clientId = $answer['client_id'] ?? null;
         $secret = $answer['client_secret'] ?? null;
@@ -118,12 +125,32 @@ final class Registrar
     }
 
     /**
+     * Sends a dynamic registration request.
+     *
+     * @param string $url The registration endpoint.
+     * @param string $redirectUri The callback URL.
+     * @param list<string> $scopes The scopes to register.
+     * @return \CakeDC\Mcp\Client\Http\HttpResponse
+     */
+    private function register(string $url, string $redirectUri, array $scopes): HttpResponse
+    {
+        return $this->http->send(new HttpRequest(
+            'POST',
+            $url,
+            ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
+            (string)json_encode(self::registrationRequest($redirectUri, $scopes), JSON_UNESCAPED_SLASHES),
+            (float)$this->config->timeout,
+        ), false);
+    }
+
+    /**
      * The dynamic registration request (RFC 7591). `application_type` is `native` for a callback on this machine
-     * and `web` otherwise, as the MCP specification asks of OpenID Connect servers; `scope` is the scopes the
-     * client will ask for, when there are any.
+     * and `web` otherwise, as the MCP specification asks of OpenID Connect servers. `scope` is the most the client
+     * may ever ask for, and the registration is kept: so it names what the sign-in asks for and every other scope the
+     * server has, or a later step-up would be trimmed.
      *
      * @param string $redirectUri The callback URL.
-     * @param list<string> $scopes The scopes to ask for.
+     * @param list<string> $scopes The scopes to register.
      * @return array<string, mixed>
      */
     private static function registrationRequest(string $redirectUri, array $scopes): array

@@ -54,10 +54,12 @@ runs an MCP call.
 or newer, the floors of the oauth plugin.
 
 ```bash
-composer require cakedc/cakephp-oauth-server
+composer require cakedc/cakephp-oauth-server:^2.0
 ```
 
-It brings the framework independent core, `cakedc/oauth-server`, along.
+It brings the framework independent core, `cakedc/oauth-server`, along. Its 1.0.0
+and 1.0.1 were this same plugin for CakePHP 5 and still work here; newer 1.x
+releases are for CakePHP 4.
 
 Load the plugin in `Application::bootstrap()`:
 
@@ -73,8 +75,24 @@ bin/cake migrations migrate -p CakeDC/OAuthServer
 
 If all your migrations live in `config/Migrations/`, copy the plugin's files
 there instead, as the
-[oauth plugin installation notes](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/installation.md#migrations)
-describe. Do not run both.
+[oauth plugin installation notes](https://github.com/CakeDC/cakephp-oauth-server/blob/2.next-cake5/docs/installation.md#migrations)
+describe. Do not run both. An application that already has a table called
+`oauth_clients`, `oauth_tokens`, `oauth_consents` or `oauth_authorization_codes`
+sets `OAuthServer.tablePrefix` before migrating.
+
+The oauth plugin looks people up with a finder called `active` of your `Users`
+table, so that a deactivated person loses access at once. `cakedc/users` has it.
+Otherwise add it, or `bin/cake oauth check` fails and nobody can connect:
+
+```php
+// src/Model/Table/UsersTable.php
+use Cake\ORM\Query\SelectQuery;
+
+public function findActive(SelectQuery $query): SelectQuery
+{
+    return $query->where([$this->aliasField('active') => true]);
+}
+```
 
 ### 2. Declare the MCP endpoint as a resource
 
@@ -310,7 +328,7 @@ authorization server can fetch the client's `client.json` without a session
 (see [Calling other MCP servers](mcp-client.md)). The plugin decides access
 itself. The oauth
 plugin adds the rule for its own endpoints, see its
-[cakedc/users page](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/cakedc-users.md).
+[cakedc/users page](https://github.com/CakeDC/cakephp-oauth-server/blob/2.next-cake5/docs/cakedc-users.md).
 
 **The Token authenticator.** With `cakedc/users` loaded, the oauth plugin
 registers its Token authenticator itself (`Auth.Authenticators.OAuthServerToken`)
@@ -674,7 +692,7 @@ tokens, which are enabled by default in `OAuthServer.personalTokens`, so
 this works unless you disabled them) next to `IntegrationTestTrait`. Its tokens
 live in the oauth plugin's tables, so the test database needs that plugin's
 migrations: see
-[The test database](https://github.com/CakeDC/cakephp-oauth-server/blob/1.next-cake5/docs/testing.md#the-test-database).
+[The test database](https://github.com/CakeDC/cakephp-oauth-server/blob/2.next-cake5/docs/testing.md#the-test-database).
 Send the
 request the way an MCP client of the 2026-07-28 revision does, without a
 session: the protocol version in `params._meta` and in the
