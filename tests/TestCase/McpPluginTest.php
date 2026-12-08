@@ -9,9 +9,9 @@ use Cake\Cache\Engine\FileEngine;
 use Cake\Core\Configure;
 use Cake\Routing\RouteBuilder;
 use Cake\Routing\RouteCollection;
+use Cake\Routing\Router;
 use Cake\TestSuite\TestCase;
 use CakeDC\Mcp\McpPlugin;
-use InvalidArgumentException;
 use TestApp\Application;
 
 class McpPluginTest extends TestCase
@@ -66,19 +66,41 @@ class McpPluginTest extends TestCase
         $this->assertInstanceOf(ArrayEngine::class, Cache::pool('host_sessions'));
     }
 
-    public function testBootstrapRefusesTheAuthModesOf2x(): void
+    public function testBootstrapDefinesTheExternalCacheOnlyInExternalMode(): void
     {
-        foreach (['oauth', 'external'] as $mode) {
-            Configure::write('Mcp.auth.mode', $mode);
+        try {
             $app = new Application(CONFIG);
             $app->bootstrap();
-            try {
-                $app->pluginBootstrap();
-                $this->fail(sprintf('Mcp.auth.mode %s should be refused.', $mode));
-            } catch (InvalidArgumentException $e) {
-                $this->assertStringContainsString('is not available in cakedc/cakephp-mcp 1.x', $e->getMessage());
-            }
+            $app->pluginBootstrap();
+            $this->assertNull(Cache::getConfig('mcp_oauth_plugin_test'));
+
+            Configure::write('Mcp.auth', [
+                'mode' => 'external',
+                'external' => ['issuer' => 'https://issuer.example', 'cache' => 'mcp_oauth_plugin_test'],
+            ]);
+            $app = new Application(CONFIG);
+            $app->bootstrap();
+            $app->pluginBootstrap();
+
+            $this->assertInstanceOf(FileEngine::class, Cache::pool('mcp_oauth_plugin_test'));
+        } finally {
+            Cache::drop('mcp_oauth_plugin_test');
         }
+    }
+
+    public function testReverseRoutingReachesEachServer(): void
+    {
+        Configure::write('Mcp.servers.admin', ['route' => '/mcp/admin']);
+        Router::reload();
+        (new McpPlugin())->routes(Router::createRouteBuilder('/'));
+
+        $endpoint = ['plugin' => 'CakeDC/Mcp', 'controller' => 'Mcp', 'action' => 'handle', 'prefix' => false];
+        $metadata = ['plugin' => 'CakeDC/Mcp', 'controller' => 'ProtectedResource', 'action' => 'metadata', 'prefix' => false];
+        $this->assertSame('/mcp', Router::url($endpoint));
+        $this->assertSame('/mcp/admin', Router::url($endpoint + ['server' => 'admin']));
+        $this->assertSame('/.well-known/oauth-protected-resource/mcp', Router::url($metadata));
+        $this->assertSame('/.well-known/oauth-protected-resource/mcp/admin', Router::url($metadata + ['server' => 'admin']));
+        Router::reload();
     }
 
     public function testRoutesConnectTheEndpointAtTheConfiguredPath(): void
@@ -88,8 +110,9 @@ class McpPluginTest extends TestCase
 
         (new McpPlugin())->routes(new RouteBuilder($collection, '/'));
 
-        $this->assertCount(1, $collection->routes());
+        $this->assertCount(2, $collection->routes());
         $this->assertSame('/ai/mcp', $collection->routes()[0]->template);
+        $this->assertSame('/.well-known/oauth-protected-resource/ai/mcp', $collection->routes()[1]->template);
     }
 
     public function testRoutesAreSkippedWhenDisabled(): void

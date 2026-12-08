@@ -4,11 +4,17 @@
          bootstrap="tests/bootstrap_suite.php"
          cacheResultFile=".phpunit.cache/test-results"
          colors="true">
+    <php>
+        <ini name="memory_limit" value="-1"/>
+    </php>
     <testsuites>
         <testsuite name="cakephp-mcp">
             <directory>tests/TestCase/</directory>
         </testsuite>
     </testsuites>
+    <extensions>
+        <extension class="Cake\TestSuite\Fixture\PHPUnitExtension"/>
+    </extensions>
     <coverage>
         <include>
             <directory suffix=".php">src/</directory>

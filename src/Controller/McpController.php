@@ -8,12 +8,18 @@ use Cake\Http\Response;
 use Cake\Log\Log;
 use CakeDC\Mcp\Audit\AuditSettings;
 use CakeDC\Mcp\Audit\AuditWriter;
+use CakeDC\Mcp\Http\ChallengeStatus;
 use CakeDC\Mcp\Identity\CurrentIdentity;
 use CakeDC\Mcp\Log\McpLogger;
 use CakeDC\Mcp\McpConfig;
 use CakeDC\Mcp\Middleware\AuditRefusalMiddleware;
 use CakeDC\Mcp\Middleware\BodyLimitMiddleware;
+use CakeDC\Mcp\Middleware\CatalogScopeMiddleware;
+use CakeDC\Mcp\Middleware\HeaderEncodingMiddleware;
 use CakeDC\Mcp\Middleware\IdentityMiddleware;
+use CakeDC\Mcp\OAuth\AuthSettings;
+use CakeDC\Mcp\OAuth\ResourceServer;
+use CakeDC\Mcp\OAuth\UndeclaredResourceException;
 use CakeDC\Mcp\Server\ServerFactory;
 use Closure;
 use Laminas\Diactoros\ResponseFactory;
@@ -21,19 +27,19 @@ use Laminas\Diactoros\StreamFactory;
 use Mcp\Server\Transport\Http\Middleware\CorsMiddleware;
 use Mcp\Server\Transport\Http\Middleware\DnsRebindingProtectionMiddleware;
 use Mcp\Server\Transport\StreamableHttpTransport;
-use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Throwable;
 
 /**
  * The MCP HTTP endpoint (`Mcp.route`, `/mcp` by default). Hands the request to
- * the SDK's Streamable HTTP transport and returns its response. The identity comes from the host's
- * authentication (`host` mode, the only one in the 1.x line).
+ * the SDK's Streamable HTTP transport and returns its response. In host mode the identity comes from the
+ * host's authentication; in `oauth` and `external` modes from the access token (the host's identity
+ * attribute is ignored).
  */
 class McpController extends Controller
 {
+    use ResolvesServerTrait;
     use SkipsHostAuthorizationTrait;
 
     /**
@@ -46,16 +52,27 @@ class McpController extends Controller
         $this->skipHostAuthorization();
         // A long-running worker reuses the container: no request starts with the previous one's identity.
         $identity->set(null);
+        $server = $this->mcpServer();
+        if ($server === null) {
+            return $this->response->withStatus(404);
+        }
+        $factory = $factory->forServer($server);
         $responseFactory = new ResponseFactory();
         $streamFactory = new StreamFactory();
+        $route = [];
 
         try {
-            $maxBodyBytes = McpConfig::maxBodyBytes();
-            $origins = array_values(array_filter((array)McpConfig::get('http.allowedOrigins'), 'is_string'));
+            // The values of a route such as /mcp/{tenant}, for tools (McpRoute), the OAuth resource and the audit.
+            $route = $this->mcpRouteValues($server);
+            $factory->route()->set($route);
+            $maxBodyBytes = McpConfig::maxBodyBytes($server);
+            $origins = array_values(array_filter((array)McpConfig::get('http.allowedOrigins', $server), 'is_string'));
             $middleware = [
                 new CorsMiddleware($origins),
+                // Before the checks that read these headers.
+                new HeaderEncodingMiddleware($responseFactory, $streamFactory),
                 new DnsRebindingProtectionMiddleware(
-                    McpConfig::allowedHosts(),
+                    McpConfig::allowedHosts($server),
                     $origins,
                     $responseFactory,
                     $streamFactory,
@@ -64,12 +81,28 @@ class McpController extends Controller
                 // Bearer challenge.
                 new BodyLimitMiddleware($maxBodyBytes, $responseFactory, $streamFactory),
             ];
-            $audit = AuditSettings::fromConfig();
+            $audit = AuditSettings::fromConfig($server, $route);
             if ($audit->enabled) {
                 // Right before authentication, to record the calls it refuses.
-                $middleware[] = new AuditRefusalMiddleware($audit, new AuditWriter($audit), $identity);
+                $middleware[] = new AuditRefusalMiddleware(
+                    $audit,
+                    new AuditWriter($audit),
+                    $identity,
+                    fn(string $tool): bool => $factory->isAppOnlyTool($tool),
+                );
             }
-            $middleware[] = $this->authentication($identity, $responseFactory, $streamFactory);
+            $middleware[] = $this->authentication(
+                $server,
+                $route,
+                $identity,
+                $responseFactory,
+                $streamFactory,
+                $maxBodyBytes,
+            );
+            $catalog = $this->catalogScopes($server, $route, $responseFactory, $streamFactory, $maxBodyBytes);
+            if ($catalog !== null) {
+                $middleware[] = $catalog;
+            }
             $transport = new StreamableHttpTransport(
                 $this->request,
                 $responseFactory,
@@ -80,6 +113,10 @@ class McpController extends Controller
             );
             $response = $factory->create()->run($transport);
         } catch (Throwable $exception) {
+            if ($exception instanceof UndeclaredResourceException && $route !== []) {
+                // A value of /mcp/{tenant} whose resource nobody declared: anyone can ask for one, so no log.
+                return $this->response->withStatus(404);
+            }
             Log::error(sprintf("MCP request failed.\n%s", $exception), ['scope' => [McpLogger::SCOPE]]);
 
             return $this->internalError();
@@ -89,28 +126,76 @@ class McpController extends Controller
     }
 
     /**
-     * The middleware that identifies the caller from the host's identity. An `auth.mode` other than
-     * `host` throws, so the endpoint fails closed.
+     * With the tool catalog on and access tokens checked, the step that requires the scopes of the tools a
+     * `call_tools` runs. Null otherwise.
      *
+     * @param string $server The MCP server.
+     * @param array<string, string> $route The values of its route's parameters.
+     * @param \Laminas\Diactoros\ResponseFactory $responseFactory For its 403.
+     * @param \Laminas\Diactoros\StreamFactory $streamFactory For the body it hands on.
+     * @param int $maxBodyBytes The largest body it reads.
+     * @return \CakeDC\Mcp\Middleware\CatalogScopeMiddleware|null
+     */
+    private function catalogScopes(
+        string $server,
+        array $route,
+        ResponseFactory $responseFactory,
+        StreamFactory $streamFactory,
+        int $maxBodyBytes,
+    ): ?CatalogScopeMiddleware {
+        $settings = AuthSettings::fromConfig($server, $route);
+        $policy = $settings->mode === AuthSettings::HOST ? null : $settings->scopePolicy();
+        if ($policy === null || McpConfig::get('catalog.enabled', $server) !== true) {
+            return null;
+        }
+
+        return new CatalogScopeMiddleware(
+            $policy,
+            (new ResourceServer($settings))->metadata(),
+            array_values(array_filter((array)McpConfig::get('catalog.tools', $server), 'is_string')),
+            $responseFactory,
+            $streamFactory,
+            $maxBodyBytes,
+        );
+    }
+
+    /**
+     * The middleware that identifies the caller: the host's identity in host mode, an OAuth access
+     * token otherwise. Invalid settings throw, so the endpoint fails closed.
+     *
+     * @param string $server The MCP server.
+     * @param array<string, string> $route The values of its route's parameters.
      * @param \CakeDC\Mcp\Identity\CurrentIdentity $identity Shared with the tools.
-     * @param \Psr\Http\Message\ResponseFactoryInterface $responseFactory For its responses.
-     * @param \Psr\Http\Message\StreamFactoryInterface $streamFactory For their bodies.
+     * @param \Laminas\Diactoros\ResponseFactory $responseFactory For its responses.
+     * @param \Laminas\Diactoros\StreamFactory $streamFactory For their bodies.
+     * @param int $maxBodyBytes The body limit, for the token middleware's scope policy.
      * @return \Psr\Http\Server\MiddlewareInterface
      */
     private function authentication(
+        string $server,
+        array $route,
         CurrentIdentity $identity,
-        ResponseFactoryInterface $responseFactory,
-        StreamFactoryInterface $streamFactory,
+        ResponseFactory $responseFactory,
+        StreamFactory $streamFactory,
+        int $maxBodyBytes,
     ): MiddlewareInterface {
-        McpConfig::assertHostAuthMode();
-        $scopes = McpConfig::get('identity.scopes');
+        $settings = AuthSettings::fromConfig($server, $route);
+        if ($settings->mode !== AuthSettings::HOST) {
+            return (new ResourceServer($settings))->middleware(
+                $identity,
+                $responseFactory,
+                $streamFactory,
+                $maxBodyBytes,
+            );
+        }
+        $scopes = McpConfig::get('identity.scopes', $server);
 
         return new IdentityMiddleware(
             $identity,
             $responseFactory,
             $streamFactory,
-            McpConfig::get('identity.required') !== false,
-            (string)McpConfig::get('identity.attribute'),
+            McpConfig::get('identity.required', $server) !== false,
+            (string)McpConfig::get('identity.attribute', $server),
             is_callable($scopes) ? Closure::fromCallable($scopes) : null,
         );
     }
@@ -136,6 +221,8 @@ class McpController extends Controller
         if (str_starts_with($response->getHeaderLine('Content-Type'), 'text/event-stream')) {
             $response = $response->withHeader('X-Accel-Buffering', 'no');
         }
+        // A 403 insufficient_scope carries a Bearer challenge, which PHP would turn into a 401.
+        ChallengeStatus::keep($response);
 
         return $response;
     }
