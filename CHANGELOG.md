@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.1 (2026-12-02)
+## 2.2.1 (2026-12-08)
 
 - Works with `cakedc/cakephp-oauth-server` 2.0, which is its 1.0.1 for CakePHP 5 under a new number: the 1.x line of that plugin is now for CakePHP 4, as it is here. An application in `oauth` mode changes its constraint to `^2.0` to keep getting updates; 1.0.1 goes on working.
 - Fix: a scope step-up of the MCP client never got the new scope from an authorization server that holds clients to the scopes they registered with (`cakedc/cakephp-oauth-server` does), when `Mcp.clients.<name>.scopes` named only some of the server's. Dynamic registration now names every scope the server lists, and a step-up registers again with the scopes it asks for, so neither a registration made by 2.2.0 nor a scope the MCP server adds later holds it back. Connections made before keep their client. When the authorization server refuses the whole list (one scope it does not know is enough for some servers, `cakedc/cakephp-oauth-server` among them), the registration is sent again with the scopes the sign-in asks for.
