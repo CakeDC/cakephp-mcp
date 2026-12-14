@@ -1,9 +1,14 @@
 <?php
 declare(strict_types=1);
 
+use Cake\Core\Configure;
+
 if (!class_exists('CakeDCMcpTestMigration', false)) {
     class_alias(
-        class_exists('Migrations\\AbstractMigration') ? 'Migrations\\AbstractMigration' : 'Migrations\\BaseMigration',
+        class_exists('Migrations\\AbstractMigration')
+        && (!class_exists('Migrations\\BaseMigration') || Configure::read('Migrations.backend') === 'phinx')
+            ? 'Migrations\\AbstractMigration'
+            : 'Migrations\\BaseMigration',
         'CakeDCMcpTestMigration',
     );
 }
