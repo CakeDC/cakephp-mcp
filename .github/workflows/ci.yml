@@ -27,7 +27,11 @@ jobs:
         include:
           - php-version: '8.2'
             dependencies: 'lowest'
-    name: PHP ${{ matrix.php-version }} (${{ matrix.dependencies }})
+          # The others take cakephp/authentication 4; this one stays on 3.3 with everything else up to date.
+          - php-version: '8.4'
+            dependencies: 'highest'
+            authentication: '^3.3.7'
+    name: PHP ${{ matrix.php-version }} (${{ matrix.dependencies }}${{ matrix.authentication && ', authentication 3.3' }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -49,6 +53,9 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring, intl, pdo_sqlite, openssl
           coverage: none
+      - if: matrix.authentication
+        run: composer require --dev --no-update "cakephp/authentication:${{ matrix.authentication }}"
+        working-directory: cakephp-mcp
       - uses: ramsey/composer-install@a8d0d959dab41457692a5e2041bd9b757a119e3f # 3.2.1
         with:
           dependency-versions: ${{ matrix.dependencies }}
