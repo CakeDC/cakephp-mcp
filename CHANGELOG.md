@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.3 (2026-12-14)
+
+- Fix: `bin/cake migrations migrate -p CakeDC/Mcp` (the tables of the MCP client's user mode) stopped with a fatal error
+  (`Class Migrations\Db\Adapter\PhinxAdapter contains 2 abstract methods`) with `cakephp/migrations` 4.4 to 4.9.6 and
+  `robmorgan/phinx` 0.16.11 or later, which is what Composer installs on CakePHP 5.1. The migration now extends
+  `BaseMigration` whenever `cakephp/migrations` has it, and `AbstractMigration` only before 4.5 or with
+  `Migrations.backend` set to `phinx`. With `cakephp/migrations` 4.4 and that phinx, update `cakephp/migrations`. The
+  tables are the same, and a database already migrated needs nothing. In `oauth` mode, `cakedc/cakephp-oauth-server`
+  2.1.2 has the same fix for its own tables.
+
 ## 2.2.2 (2026-12-14)
 
 - Works with `cakephp/authentication` 4, and so with `cakedc/auth` 13 and `cakedc/users` 17: `bin/cake mcp check` failed
