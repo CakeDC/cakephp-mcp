@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2 (2026-12-14)
+
+- Works with `cakephp/authentication` 4, and so with `cakedc/auth` 13 and `cakedc/users` 17: `bin/cake mcp check` failed
+  there on a `cakedc/users` application in `oauth` mode. With `cakephp/authentication` 4, `oauth` mode needs
+  `cakedc/cakephp-oauth-server` 2.1.1 or newer. Nothing changes on `cakephp/authentication` 3.3.
+- Docs: the Bearer token examples write the `identifier` as `cakephp/authentication` 4 reads it, with a note for 3.3.
+
 ## 2.2.1 (2026-12-08)
 
 - Works with `cakedc/cakephp-oauth-server` 2.0, which is its 1.0.1 for CakePHP 5 under a new number: the 1.x line of that plugin is now for CakePHP 4, as it is here. An application in `oauth` mode changes its constraint to `^2.0` to keep getting updates; 1.0.1 goes on working.
