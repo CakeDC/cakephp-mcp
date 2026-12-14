@@ -24,6 +24,8 @@ jobs:
       matrix:
         php-version: ['8.2', '8.3', '8.4', '8.5']
         dependencies: ['highest']
+        # A key of its own, so the last entry below is one more job instead of a change to the 8.4 one.
+        authentication: ['']
         include:
           - php-version: '8.2'
             dependencies: 'lowest'
