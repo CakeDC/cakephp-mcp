@@ -14,7 +14,7 @@ permissions:
 # token is enough; a CAKEDC_PRIVATE_REPOS_TOKEN secret is used instead when the organisation defines one.
 env:
   OAUTH_SERVER_REF: '1.3.0'
-  OAUTH_PLUGIN_REF: '2.1.1'
+  OAUTH_PLUGIN_REF: '2.1.2'
 
 jobs:
   testsuite:
@@ -24,8 +24,9 @@ jobs:
       matrix:
         php-version: ['8.2', '8.3', '8.4', '8.5']
         dependencies: ['highest']
-        # A key of its own, so the last entry below is one more job instead of a change to the 8.4 one.
+        # Keys of their own, so the last two entries below are jobs of their own instead of changes to the others.
         authentication: ['']
+        cakephp: ['']
         include:
           - php-version: '8.2'
             dependencies: 'lowest'
@@ -33,7 +34,12 @@ jobs:
           - php-version: '8.4'
             dependencies: 'highest'
             authentication: '^3.3.7'
-    name: PHP ${{ matrix.php-version }} (${{ matrix.dependencies }}${{ matrix.authentication && ', authentication 3.3' }})
+          # The oldest CakePHP of the oauth plugin with everything else up to date: the last cakephp/migrations 4 it
+          # takes, with a newer phinx. "highest" has no phinx, and "lowest" an old one.
+          - php-version: '8.2'
+            dependencies: 'highest'
+            cakephp: '5.1.*'
+    name: PHP ${{ matrix.php-version }} (${{ matrix.dependencies }}${{ matrix.authentication && ', authentication 3.3' }}${{ matrix.cakephp && ', CakePHP 5.1' }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -57,6 +63,9 @@ jobs:
           coverage: none
       - if: matrix.authentication
         run: composer require --dev --no-update "cakephp/authentication:${{ matrix.authentication }}"
+        working-directory: cakephp-mcp
+      - if: matrix.cakephp
+        run: composer require --no-update "cakephp/cakephp:${{ matrix.cakephp }}"
         working-directory: cakephp-mcp
       - uses: ramsey/composer-install@a8d0d959dab41457692a5e2041bd9b757a119e3f # 3.2.1
         with:
