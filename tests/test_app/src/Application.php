@@ -7,6 +7,7 @@ use ArrayObject;
 use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
+use Authentication\Identifier\IdentifierFactory;
 use Authentication\Middleware\AuthenticationMiddleware;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
@@ -102,14 +103,14 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
                 'resource' => OAuthTestConfig::API,
             ]);
         }
+        $callback = ['callback' => fn(array $data): ?ArrayObject => TestTokens::identity($data['token'] ?? null)];
         $service->loadAuthenticator('Authentication.Token', [
             'header' => 'Authorization',
             'tokenPrefix' => 'Bearer',
-            'identifier' => [
-                'Authentication.Callback' => [
-                    'callback' => fn(array $data): ?ArrayObject => TestTokens::identity($data['token'] ?? null),
-                ],
-            ],
+            // cakephp/authentication 4 takes one identifier, 3 a collection of them.
+            'identifier' => class_exists(IdentifierFactory::class)
+                ? ['className' => 'Authentication.Callback'] + $callback
+                : ['Authentication.Callback' => $callback],
         ]);
         if (Configure::read('TestApp.sessionFirst') !== true) {
             // The browser login the oauth plugin's consent page needs, after the Token authenticators.

@@ -33,7 +33,7 @@ public function getAuthenticationService(ServerRequestInterface $request): Authe
     $service->loadAuthenticator('Authentication.Token', [
         'header' => 'Authorization',
         'tokenPrefix' => 'Bearer',
-        'identifier' => ['Authentication.Token' => ['tokenField' => 'api_token']],
+        'identifier' => ['className' => 'Authentication.Token', 'tokenField' => 'api_token'],
     ]);
 
     return $service;
@@ -47,12 +47,15 @@ $service->loadAuthenticator('Authentication.Token', [
     'header' => 'Authorization',
     'tokenPrefix' => 'Bearer',
     'identifier' => [
-        'Authentication.Callback' => [
-            'callback' => fn (array $data): ?ArrayObject => $this->tokens->identityFor($data['token'] ?? null),
-        ],
+        'className' => 'Authentication.Callback',
+        'callback' => fn (array $data): ?ArrayObject => $this->tokens->identityFor($data['token'] ?? null),
     ],
 ]);
 ```
+
+That is the form of `cakephp/authentication` 4. On 3.3 the class is the key:
+`'identifier' => ['Authentication.Token' => ['tokenField' => 'api_token']]`, and
+the same with `Authentication.Callback`.
 
 The authenticator is not tied to the MCP path, so the rest of your app keeps
 working as before.

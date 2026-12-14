@@ -89,9 +89,12 @@ token, for example with `cakephp/authentication`:
 $service->loadAuthenticator('Authentication.Token', [
     'header' => 'Authorization',
     'tokenPrefix' => 'Bearer',
-    'identifier' => ['Authentication.Token' => ['tokenField' => 'api_token']],
+    'identifier' => ['className' => 'Authentication.Token', 'tokenField' => 'api_token'],
 ]);
 ```
+
+On `cakephp/authentication` 3.3 the `identifier` is written
+`['Authentication.Token' => ['tokenField' => 'api_token']]`.
 
 ## Connect Claude
 

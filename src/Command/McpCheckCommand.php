@@ -6,7 +6,7 @@ namespace CakeDC\Mcp\Command;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authentication\Authenticator\AuthenticationRequiredException;
 use Authentication\Authenticator\ResultInterface;
-use Authentication\Identifier\IdentifierCollection;
+use Authentication\Identifier\TokenIdentifier;
 use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
@@ -1461,7 +1461,8 @@ class McpCheckCommand extends Command
                 continue;
             }
             unset($options['className']);
-            $authenticator = new $class(new IdentifierCollection(), $options);
+            // The authenticator uses no identifier, but cakephp/authentication 3 requires one.
+            $authenticator = new $class(new TokenIdentifier(), $options);
             $setting = 'Auth.Authenticators.' . $name;
             try {
                 $targets = self::targets($authenticator->resolve());

@@ -50,8 +50,9 @@ runs an MCP call.
 
 ### 1. Install the oauth plugin
 
-`oauth` mode needs CakePHP 5.1.10 or newer and `cakephp/authentication` 3.3.6
-or newer, the floors of the oauth plugin.
+`oauth` mode needs CakePHP 5.1.10 or newer and `cakephp/authentication` 3.3.7
+or newer (4.2.1 or newer in 4.x), the floors of the oauth plugin. On
+`cakephp/authentication` 4 it needs `cakedc/cakephp-oauth-server` 2.1.1 or newer.
 
 ```bash
 composer require cakedc/cakephp-oauth-server:^2.0
