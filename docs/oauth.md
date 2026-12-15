@@ -344,21 +344,33 @@ resource decides whether MCP calls get through:
   unset, or set it to the URL of the endpoint. The authenticator then validates MCP tokens on `/mcp` for the MCP
   resource, the same check this plugin makes, and calls work. A token it
   refuses (expired, revoked) gets its own `401`, which names the metadata URL
-  only when its `resourceMetadataUrl` option is set. Declare the authenticator
-  yourself to set it, as the oauth plugin's cakedc/users page describes under
-  "When you override the authenticators" (the plugin then leaves it alone):
+  only when its `resourceMetadataUrl` option is set. Set that one option once
+  the plugins have bootstrapped, so the authenticator keeps its place at the
+  top of the list:
 
   ```php
-  // config/users.php
-  'Auth.Authenticators' => [
-      'OAuthServerToken' => [
-          'className' => 'CakeDC/OAuthServer.OAuthServerToken',
-          'skipTwoFactorVerify' => true,
-          'resourceMetadataUrl' => 'https://example.com/.well-known/oauth-protected-resource/mcp',
-      ],
-      // ... your other authenticators (Session, Form, ...) follow
-  ],
+  // src/Application.php
+  public function pluginBootstrap(): void
+  {
+      parent::pluginBootstrap();
+
+      // After CakeDC/OAuthServer has put its Token authenticator first.
+      Configure::write(
+          'Auth.Authenticators.OAuthServerToken.resourceMetadataUrl',
+          'https://example.com/.well-known/oauth-protected-resource/mcp',
+      );
+  }
   ```
+
+  Don't declare the authenticator in `config/users.php` for this.
+  `cakedc/users` merges `'Auth' => ['Authenticators' => [...]]` over its own
+  list, so the entry lands after the Session authenticator and
+  `bin/cake oauth check` fails. A dotted `'Auth.Authenticators'` key replaces
+  the whole list instead: `cakedc/users` then leaves its Form and Cookie
+  authenticators without a `className`, and every page answers 500. List every
+  authenticator yourself only when you override them wholesale, as the oauth
+  plugin's cakedc/users page describes under "When you override the
+  authenticators".
 
 - **Your API and the MCP endpoint are both resources.** List both in
   `OAuthServer.users.resource`. The authenticator then checks each request against the resource whose token
@@ -410,18 +422,17 @@ resource decides whether MCP calls get through:
   }
   ```
 
-  ```php
-  // config/users.php (the use statement goes at the top of the file)
-  use App\Authenticator\ApiTokenAuthenticator;
+  Swap the class in the same place, so it keeps the resource and the first
+  place the oauth plugin gave it:
 
-  'Auth.Authenticators' => [
-      'OAuthServerToken' => [
-          'className' => ApiTokenAuthenticator::class,
-          'skipTwoFactorVerify' => true,
-          'resource' => 'https://example.com/api',
-      ],
-      // ... your other authenticators (Session, Form, ...) follow
-  ],
+  ```php
+  // src/Application.php (with use App\Authenticator\ApiTokenAuthenticator; at the top)
+  public function pluginBootstrap(): void
+  {
+      parent::pluginBootstrap();
+
+      Configure::write('Auth.Authenticators.OAuthServerToken.className', ApiTokenAuthenticator::class);
+  }
   ```
 
 `bin/cake mcp check` reads `Auth.Authenticators` when `CakeDC/Users` is loaded
