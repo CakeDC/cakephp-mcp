@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Docs: on a `cakedc/users` application, the `resourceMetadataUrl` of the oauth plugin's Token authenticator, and the
+  class that leaves the MCP endpoint alone, are set in `Application::pluginBootstrap()`. The `config/users.php` examples
+  replaced the list of authenticators with a dotted `'Auth.Authenticators'` key, which left the Form and Cookie
+  authenticators of `cakedc/users` without a `className` (every page answered 500), and written as a nested key the
+  Token authenticator ended up behind the Session one.
+
 ## 2.2.3 (2026-12-14)
 
 - Fix: `bin/cake migrations migrate -p CakeDC/Mcp` (the tables of the MCP client's user mode) stopped with a fatal error
