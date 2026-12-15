@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.4 (unreleased)
+## 2.2.4 (2026-12-15)
 
 - Docs: on a `cakedc/users` application, the `resourceMetadataUrl` of the oauth plugin's Token authenticator, and the
   class that leaves the MCP endpoint alone, are set in `Application::pluginBootstrap()`. The `config/users.php` examples
