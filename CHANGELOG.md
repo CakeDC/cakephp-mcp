@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 (2026-12-15)
+
+- Docs: on a `cakedc/users` application, the `resourceMetadataUrl` of the oauth plugin's Token authenticator, and the
+  class that leaves the MCP endpoint alone, are set in `Application::pluginBootstrap()`. The `config/users.php` examples
+  replaced the list of authenticators with a dotted `'Auth.Authenticators'` key, which left the Form and Cookie
+  authenticators of `cakedc/users` without a `className` (every page answered 500), and written as a nested key the
+  Token authenticator ended up behind the Session one.
+
 ## 1.2.0 (2026-12-08)
 
 The CakePHP 4 release of 2.2.1, with everything 2.2 has on CakePHP 5. Require `^1.2`.
