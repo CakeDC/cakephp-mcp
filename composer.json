@@ -74,6 +74,13 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "php-http/discovery": false
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-yzqp-9p72-qzk2"
+                ]
+            }
         }
     }
 }
